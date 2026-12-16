@@ -221,7 +221,7 @@ app.post("/api/ingest", upload.single("file"), async (req, res) => {
       });
     }
 
-    // 3. Uploaded file (CSV or PDF/Image via Gemini 4 Hydrogen)
+    // 3. Uploaded file (CSV or PDF/Image via Gemini)
     const file = req.file;
     if (!file) {
       return res.status(400).json({ error: "Provide a PDF, image, CSV file, or sample=true" });

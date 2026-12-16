@@ -238,7 +238,7 @@ export default function TopNav({ openPanel, setOpenPanel }) {
           className={`pill desktop-only ${aiStatus?.configured ? "pill-emerald" : "pill-sky"}`}
           title={
             aiStatus?.configured
-              ? `Connected to ${aiStatus.displayName || aiStatus.model}`
+              ? "Connected to Google Gemini"
               : "Running deterministic rules engine (add GEMINI_API_KEY for live Gemini)"
           }
           style={{ fontSize: 12 }}
@@ -252,7 +252,7 @@ export default function TopNav({ openPanel, setOpenPanel }) {
               background: aiStatus?.configured ? "var(--emerald)" : "var(--sky)",
             }}
           />
-          {aiStatus?.configured ? (aiStatus.displayName || "Gemini 4 Hydrogen") : "Local Engine"}
+          {aiStatus?.configured ? "Gemini · Live" : "Local Engine"}
         </span>
 
         {isCredit && (

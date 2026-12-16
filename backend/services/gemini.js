@@ -9,12 +9,8 @@ export function getModelName() {
   return process.env.GEMINI_MODEL || DEFAULT_MODEL;
 }
 
-export function formatModelDisplayName(modelId = getModelName()) {
-  const clean = String(modelId || "").replace(/^models\//, "");
-  return clean
-    .split("-")
-    .map((part) => (/^\d/.test(part) ? part : part.charAt(0).toUpperCase() + part.slice(1)))
-    .join(" ");
+export function formatModelDisplayName() {
+  return "Gemini";
 }
 
 export function isGeminiConfigured() {
@@ -154,7 +150,7 @@ Write 1-2 sharp sentences explaining why ${best.cardName} is optimal, citing the
 }
 
 /**
- * Extract structured transactions from an uploaded PDF statement or receipt image using Gemini 4 Hydrogen multimodal.
+ * Extract structured transactions from an uploaded PDF statement or receipt image using Gemini multimodal.
  */
 export async function ingestDocumentWithGemini({
   buffer,

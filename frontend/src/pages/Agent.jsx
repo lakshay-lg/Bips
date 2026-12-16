@@ -70,7 +70,7 @@ function ToolTraceAccordion({ trace = [], mode, modelDisplayName }) {
       >
         <Terminal size={12} />
         {trace.length} deterministic tool{trace.length > 1 ? "s" : ""} called ·{" "}
-        {mode === "gemini-live" ? (modelDisplayName || "Gemini 4 Hydrogen") : "Local Engine"}
+        {mode === "gemini-live" ? "Gemini" : "Local Engine"}
         <ChevronDown
           size={12}
           style={{ transform: open ? "rotate(180deg)" : "none", transition: "transform 0.15s" }}
@@ -209,7 +209,7 @@ export default function Agent() {
                 background: aiStatus?.configured ? "var(--emerald)" : "var(--sky)",
               }}
             />
-            {aiStatus?.configured ? `${aiStatus.displayName || aiStatus.model} · Live Tools` : "Deterministic Tool Agent"}
+            {aiStatus?.configured ? "Gemini · Live Tools" : "Deterministic Tool Agent"}
           </span>
         </div>
 

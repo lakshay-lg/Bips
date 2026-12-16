@@ -355,12 +355,12 @@ export function SettingsPanel({ onClose }) {
           <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 6 }}>
             <Cpu size={15} color={aiStatus?.configured ? "var(--emerald)" : "var(--sky)"} />
             <span style={{ fontSize: 14, fontWeight: 700 }}>
-              {aiStatus?.configured ? `${aiStatus.displayName || "Gemini 4 Hydrogen"} Active` : "Deterministic Fallback Mode"}
+              {aiStatus?.configured ? "Gemini Active" : "Deterministic Fallback Mode"}
             </span>
           </div>
           <div style={{ fontSize: 14, color: "var(--text-secondary)", lineHeight: 1.55 }}>
             {aiStatus?.configured
-              ? `Using ${aiStatus.displayName || aiStatus.model} for tool-calling chat, multimodal PDF/receipt ingestion, and Google Search card grounding.`
+              ? "Using Google Gemini for tool-calling chat, multimodal PDF/receipt ingestion, and Google Search card grounding."
               : "Add GEMINI_API_KEY in backend/.env to enable multimodal PDF/image extraction and Google Search grounding. Deterministic math & tool agent work locally right now."}
           </div>
         </div>

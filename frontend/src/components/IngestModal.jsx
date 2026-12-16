@@ -4,8 +4,8 @@ import { useApp } from "../context/AppContext";
 import { CATEGORY_KEYS, categoryLabel, formatCurrency } from "../utils/format";
 
 export default function IngestModal({ open, onClose }) {
-  const { market, cards, refreshAll, notify, aiStatus } = useApp();
-  const modelLabel = aiStatus?.displayName || "Gemini 4 Hydrogen";
+  const { market, cards, refreshAll, notify } = useApp();
+  const modelLabel = "Gemini";
   const [staged, setStaged] = useState(null);
   const [meta, setMeta] = useState(null);
   const [loading, setLoading] = useState(false);

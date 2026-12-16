@@ -299,7 +299,7 @@ export default function EquitiesResearch() {
               <div className="eyebrow mono" style={{ color: "var(--sky-text)" }}>LIVE GOOGLE SEARCH RESEARCH · NSE:{research.symbol}</div>
               <h2 className="display-title" style={{ fontSize: 28 }}>{research.name}</h2>
             </div>
-            <span className="pill pill-sky">{research.modelDisplayName || "Gemini 4 Hydrogen"}</span>
+            <span className="pill pill-sky">{research.modelDisplayName || "Gemini"}</span>
           </div>
 
           <div style={{ fontSize: 14, color: "var(--text-secondary)", lineHeight: 1.65 }}>

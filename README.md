@@ -1,11 +1,11 @@
 # Bips
 
-**Auditable AI Financial Intelligence Suite (Consumer Credit + Public Equities) — powered by deterministic rules engines and Google Gemini 4 Hydrogen (`@google/genai`).**
+**Auditable AI Financial Intelligence Suite (Consumer Credit + Public Equities) — powered by deterministic rules engines and Google Gemini (`@google/genai`).**
 
 Bips offers two focused workspaces accessible from the landing launcher (`/`) and an always-visible top-bar toggle (`Credit` | `Equities`), responsive across desktop and mobile:
 
-1. **Bips Credit (`/credit`)** — Treats a consumer's credit card portfolio like a yield-bearing asset book across **US (`$`)** and **India (`₹`)** markets with deterministic cap splitting, merchant-partner overrides, exclusions, multimodal PDF/Excel/CSV/receipt ingestion, and a tool-calling Gemini 4 Hydrogen agent.
-2. **Bips Equities (`/equities`, FINN port)** — NSE Equity Surveillance across 20 core holdings and 2,635 symbols with filing materiality triage, unusual volume/price thresholds, word-for-word **Earnings Promise Ledger** verification (`INFY`, `KAYNES`) with constant-currency/bank accounting guardrails, and grounded Gemini 4 Hydrogen IC briefs.
+1. **Bips Credit (`/credit`)** — Treats a consumer's credit card portfolio like a yield-bearing asset book across **US (`$`)** and **India (`₹`)** markets with deterministic cap splitting, merchant-partner overrides, exclusions, multimodal PDF/Excel/CSV/receipt ingestion, and a tool-calling Gemini agent.
+2. **Bips Equities (`/equities`, FINN port)** — NSE Equity Surveillance across 20 core holdings and 2,635 symbols with filing materiality triage, unusual volume/price thresholds, word-for-word **Earnings Promise Ledger** verification (`INFY`, `KAYNES`) with constant-currency/bank accounting guardrails, and grounded Gemini IC briefs.
 
 ---
 
@@ -14,7 +14,7 @@ Bips offers two focused workspaces accessible from the landing launcher (`/`) an
 | Layer | Implementation | Why It Matters |
 |---|---|---|
 | **Deterministic Rules Engine** | `backend/engine/rulesEngine.js` | Evaluates merchant overrides, category exclusions (e.g., Rent), and **monthly cycle cap splitting** (e.g., `$500/mo` Citi Custom Cash or `₹15,000/mo` HDFC Swiggy), emitting an exact `CalculationTrace` formula and basis-point (`bps`) yield for every transaction. |
-| **Multimodal Statement Ingestion** | `backend/services/gemini.js` + `csvParser.js` | Extracts transactions from uploaded **PDF statements, receipt images (PNG/JPG), and CSVs** using Gemini 4 Hydrogen structured JSON (`responseSchema`) with automatic duplicate detection and human review before ledger commit. |
+| **Multimodal Statement Ingestion** | `backend/services/gemini.js` + `csvParser.js` + `excelParser.js` | Extracts transactions from uploaded **PDF statements, Excel workbooks (`.xlsx`), receipt images (PNG/JPG), and CSVs** using Gemini structured JSON (`responseSchema`) with automatic duplicate detection and human review before ledger commit. |
 | **Tool-Calling AI Agent** | `backend/services/agent.js` | Multi-step Gemini function-calling agent (`get_portfolio_summary`, `query_transactions`, `simulate_purchase`, `inspect_card_rules_and_caps`, `optimize_wallet_what_if`, `lookup_live_card_terms`) with a collapsible **Agent Trace** showing exact tool calls, arguments, latencies, and Google Search citations. |
 | **Live Google Search Card Discovery** | `discoverCardRuleWithGemini` | Searches live web sources via Gemini Google Search grounding (`{ googleSearch: {} }`) for any real credit card and structures its reward rates, caps, and exclusions into an importable wallet rulebook. |
 | **What-If Wallet Optimizer** | `optimizeWallet` | Replays full historical spend across candidate unowned cards to compute incremental gross yield, annual fee drag, **net annual gain**, and fee-drag downgrade signals. |
@@ -32,7 +32,7 @@ To bill Gemini API usage against your **$300 Google Cloud Free Trial / AI credit
 
 ```env
 GEMINI_API_KEY=AIza...
-GEMINI_MODEL=gemini-4-hydrogen   # or gemini-3.8-flash
+# GEMINI_MODEL=   # optional override
 NODE_ENV=development
 PORT=3001
 ```

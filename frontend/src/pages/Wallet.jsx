@@ -133,7 +133,7 @@ export default function Wallet() {
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", flexWrap: "wrap", gap: 12 }}>
               <div>
                 <div className="eyebrow" style={{ color: "var(--emerald)", marginBottom: 4 }}>
-                  GROUNDED EXTRACTION ({discoverResult.model})
+                  GROUNDED EXTRACTION · GEMINI
                 </div>
                 <div style={{ fontSize: 17, fontWeight: 700 }}>{discoverResult.card.name}</div>
                 <div className="mono" style={{ fontSize: 13, color: "var(--text-secondary)", marginTop: 2 }}>
