@@ -4,6 +4,10 @@ on:
   push:
     branches: [main]
 
+permissions:
+  contents: read
+  packages: write
+
 env:
   IMAGE_NAME: ${{ github.repository_owner }}/bips
 
@@ -27,12 +31,15 @@ jobs:
 
       - name: Build and push Docker image
         run: |
+          IMAGE_LOWER=$(echo "ghcr.io/${{ env.IMAGE_NAME }}" | tr '[:upper:]' '[:lower:]')
+          REPO_LOWER=$(echo "${{ github.repository }}" | tr '[:upper:]' '[:lower:]')
           docker build \
-            -t ghcr.io/${{ env.IMAGE_NAME }}:latest \
-            -t ghcr.io/${{ env.IMAGE_NAME }}:${{ github.sha }} \
+            --label "org.opencontainers.image.source=https://github.com/${REPO_LOWER}" \
+            -t "${IMAGE_LOWER}:latest" \
+            -t "${IMAGE_LOWER}:${{ github.sha }}" \
             .
-          docker push ghcr.io/${{ env.IMAGE_NAME }}:latest
-          docker push ghcr.io/${{ env.IMAGE_NAME }}:${{ github.sha }}
+          docker push "${IMAGE_LOWER}:latest"
+          docker push "${IMAGE_LOWER}:${{ github.sha }}"
 
   deploy:
     runs-on: ubuntu-latest

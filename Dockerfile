@@ -8,6 +8,7 @@ RUN npm run build
 
 # ── Stage 2: Production Bips image ────────────────────────────────────────────
 FROM public.ecr.aws/docker/library/node:22-alpine AS production
+LABEL org.opencontainers.image.source="https://github.com/lakshay-lg/bips"
 WORKDIR /app
 
 # Install backend production dependencies only
