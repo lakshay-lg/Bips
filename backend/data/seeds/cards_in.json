@@ -1,0 +1,218 @@
+[
+  {
+    "id": "hdfc-regalia-gold",
+    "name": "HDFC Regalia Gold",
+    "issuer": "HDFC Bank",
+    "network": "Visa",
+    "owned": true,
+    "annualFee": 2500,
+    "baseRate": 1.3,
+    "categoryRates": {
+      "travel": 5,
+      "dining": 2,
+      "online_shopping": 1.5,
+      "entertainment": 2
+    },
+    "merchantOverrides": [
+      { "merchants": ["makemytrip", "indigo", "air india", "nykaa", "myntra"], "rate": 5, "label": "5x SmartBuy / Partner Brands" }
+    ],
+    "caps": [],
+    "exclusions": ["rent", "wallet_load", "fuel"],
+    "milestone": {
+      "targetAnnualSpend": 400000,
+      "bonusValue": 2500,
+      "label": "₹4L Annual Fee Waiver"
+    },
+    "notes": "Strong travel & SmartBuy accelerator (~5% effective); ₹4L annual spend waives ₹2,500 fee."
+  },
+  {
+    "id": "icici-amazon-pay",
+    "name": "ICICI Amazon Pay",
+    "issuer": "ICICI Bank",
+    "network": "Visa",
+    "owned": true,
+    "annualFee": 0,
+    "baseRate": 1,
+    "categoryRates": {
+      "groceries": 2,
+      "utilities": 2
+    },
+    "merchantOverrides": [
+      { "merchants": ["amazon"], "rate": 5, "label": "5% Prime Amazon.in" }
+    ],
+    "caps": [],
+    "exclusions": ["rent", "fuel", "wallet_load"],
+    "milestone": null,
+    "notes": "Lifetime free; unlimited 5% back on Amazon.in for Prime members, 2% on bill pay."
+  },
+  {
+    "id": "axis-flipkart",
+    "name": "Axis Flipkart",
+    "issuer": "Axis Bank",
+    "network": "Visa",
+    "owned": true,
+    "annualFee": 500,
+    "baseRate": 1,
+    "categoryRates": {
+      "dining": 1.5,
+      "travel": 1.5
+    },
+    "merchantOverrides": [
+      { "merchants": ["flipkart", "cleartrip"], "rate": 5, "label": "5% Flipkart Partner" },
+      { "merchants": ["swiggy", "uber", "pvr", "cult"], "rate": 4, "label": "4% Preferred Partner" }
+    ],
+    "caps": [],
+    "exclusions": ["rent", "fuel", "wallet_load"],
+    "milestone": {
+      "targetAnnualSpend": 350000,
+      "bonusValue": 500,
+      "label": "₹3.5L Annual Fee Waiver"
+    },
+    "notes": "5% unlimited on Flipkart & Cleartrip; 4% on Swiggy, Uber & PVR; 1% elsewhere."
+  },
+  {
+    "id": "hdfc-swiggy",
+    "name": "HDFC Swiggy",
+    "issuer": "HDFC Bank",
+    "network": "Mastercard",
+    "owned": true,
+    "annualFee": 500,
+    "baseRate": 1,
+    "categoryRates": {
+      "online_shopping": 5
+    },
+    "merchantOverrides": [
+      { "merchants": ["swiggy", "instamart"], "rate": 10, "label": "10% Swiggy & Instamart" },
+      { "merchants": ["amazon", "flipkart", "myntra", "nykaa", "uber", "bookmyshow"], "rate": 5, "label": "5% Online Partner" }
+    ],
+    "caps": [
+      {
+        "id": "hdfc-swiggy-10pct-cap",
+        "label": "10% Swiggy Monthly Spend Cap",
+        "merchants": ["swiggy", "instamart"],
+        "maxSpend": 15000,
+        "fallbackRate": 1
+      },
+      {
+        "id": "hdfc-swiggy-5pct-cap",
+        "label": "5% Online Monthly Spend Cap",
+        "categories": ["online_shopping"],
+        "merchants": ["amazon", "flipkart", "myntra", "nykaa", "uber", "bookmyshow"],
+        "maxSpend": 30000,
+        "fallbackRate": 1
+      }
+    ],
+    "exclusions": ["rent", "fuel", "utilities", "wallet_load"],
+    "milestone": null,
+    "notes": "10% on Swiggy/Instamart (up to ₹1,500 cashback = ₹15,000 spend/mo); 5% on top online merchants."
+  },
+  {
+    "id": "hdfc-moneyback-plus",
+    "name": "HDFC MoneyBack+",
+    "issuer": "HDFC Bank",
+    "network": "Mastercard",
+    "owned": true,
+    "annualFee": 500,
+    "baseRate": 1,
+    "categoryRates": {
+      "dining": 2,
+      "online_shopping": 2,
+      "groceries": 2
+    },
+    "merchantOverrides": [],
+    "caps": [],
+    "exclusions": ["rent", "wallet_load"],
+    "milestone": null,
+    "notes": "Entry-level 2% CashPoints across dining, groceries & online shopping."
+  },
+  {
+    "id": "sbi-cashback",
+    "name": "SBI Cashback",
+    "issuer": "SBI Card",
+    "network": "Visa",
+    "owned": false,
+    "annualFee": 999,
+    "baseRate": 1,
+    "categoryRates": {
+      "online_shopping": 5,
+      "dining": 5,
+      "travel": 5,
+      "entertainment": 5
+    },
+    "merchantOverrides": [],
+    "caps": [
+      {
+        "id": "sbi-5pct-cap",
+        "label": "5% Online Monthly Cap",
+        "categories": ["online_shopping", "dining", "travel", "entertainment"],
+        "maxSpend": 100000,
+        "fallbackRate": 1
+      }
+    ],
+    "exclusions": ["rent", "fuel", "utilities", "wallet_load"],
+    "milestone": {
+      "targetAnnualSpend": 200000,
+      "bonusValue": 999,
+      "label": "₹2L Annual Fee Waiver"
+    },
+    "notes": "Flat 5% cashback across almost all online merchants up to ₹5,000 cashback/month."
+  },
+  {
+    "id": "axis-airtel",
+    "name": "Axis Airtel",
+    "issuer": "Axis Bank",
+    "network": "Mastercard",
+    "owned": false,
+    "annualFee": 500,
+    "baseRate": 1,
+    "categoryRates": {
+      "utilities": 10
+    },
+    "merchantOverrides": [
+      { "merchants": ["airtel"], "rate": 25, "label": "25% Airtel Bill" },
+      { "merchants": ["swiggy", "zomato", "bigbasket"], "rate": 10, "label": "10% Dining & Grocery" }
+    ],
+    "caps": [
+      {
+        "id": "airtel-util-cap",
+        "label": "10% Utilities Cap",
+        "categories": ["utilities"],
+        "maxSpend": 2500,
+        "fallbackRate": 1
+      },
+      {
+        "id": "airtel-food-cap",
+        "label": "10% Swiggy/Zomato/BigBasket Cap",
+        "merchants": ["swiggy", "zomato", "bigbasket"],
+        "maxSpend": 5000,
+        "fallbackRate": 1
+      }
+    ],
+    "exclusions": ["rent", "fuel", "wallet_load"],
+    "milestone": null,
+    "notes": "25% off Airtel bills, 10% on utility payments, Swiggy, Zomato & BigBasket."
+  },
+  {
+    "id": "amex-mrcc-in",
+    "name": "Amex MRCC",
+    "issuer": "American Express",
+    "network": "Amex",
+    "owned": false,
+    "annualFee": 1500,
+    "baseRate": 1.5,
+    "categoryRates": {
+      "dining": 4,
+      "entertainment": 4,
+      "travel": 3
+    },
+    "merchantOverrides": [],
+    "caps": [],
+    "exclusions": ["rent", "wallet_load"],
+    "milestone": {
+      "targetAnnualSpend": 150000,
+      "bonusValue": 1500,
+      "label": "₹1.5L Annual Fee Waiver"
+    },
+    "notes": "High milestone yield on 4x₹1,500 monthly transactions and dining/entertainment spend."
+  }
+]

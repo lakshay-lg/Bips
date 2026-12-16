@@ -1,0 +1,187 @@
+[
+  {
+    "id": "chase-sapphire-reserve",
+    "name": "Chase Sapphire Reserve",
+    "issuer": "Chase",
+    "network": "Visa",
+    "owned": true,
+    "annualFee": 550,
+    "effectiveFeeNote": "$300 annual travel credit offsets fee to $250 effective",
+    "baseRate": 1,
+    "categoryRates": {
+      "dining": 3,
+      "travel": 3,
+      "transit": 3
+    },
+    "merchantOverrides": [],
+    "caps": [],
+    "exclusions": ["rent", "wallet_load"],
+    "milestone": {
+      "targetAnnualSpend": 12000,
+      "bonusValue": 300,
+      "label": "$300 Annual Travel Credit"
+    },
+    "notes": "3x points on travel & dining worldwide; $300 annual travel credit."
+  },
+  {
+    "id": "amex-gold-us",
+    "name": "Amex Gold",
+    "issuer": "American Express",
+    "network": "Amex",
+    "owned": true,
+    "annualFee": 325,
+    "baseRate": 1,
+    "categoryRates": {
+      "dining": 4,
+      "groceries": 4,
+      "travel": 3
+    },
+    "merchantOverrides": [
+      { "merchants": ["ubereats", "uber eats", "doordash", "resy"], "rate": 4, "label": "4x Dining Partner" }
+    ],
+    "caps": [
+      {
+        "id": "amex-gold-grocery-cap",
+        "label": "US Supermarkets 4% Cap",
+        "categories": ["groceries"],
+        "maxSpend": 2083,
+        "fallbackRate": 1
+      }
+    ],
+    "exclusions": ["rent", "wallet_load"],
+    "milestone": null,
+    "notes": "4x on dining & US supermarkets (up to $25k/yr ~ $2,083/mo); 3x on flights."
+  },
+  {
+    "id": "citi-custom-cash",
+    "name": "Citi Custom Cash",
+    "issuer": "Citi",
+    "network": "Mastercard",
+    "owned": true,
+    "annualFee": 0,
+    "baseRate": 1,
+    "categoryRates": {
+      "groceries": 5,
+      "dining": 5
+    },
+    "merchantOverrides": [],
+    "caps": [
+      {
+        "id": "citi-5pct-monthly-cap",
+        "label": "5% Top-Category Monthly Cap",
+        "categories": ["groceries", "dining"],
+        "maxSpend": 500,
+        "fallbackRate": 1
+      }
+    ],
+    "exclusions": ["rent", "wallet_load"],
+    "milestone": null,
+    "notes": "5% cash back on top eligible spend category up to $500/billing cycle, then 1%."
+  },
+  {
+    "id": "amazon-prime-visa",
+    "name": "Amazon Prime Visa",
+    "issuer": "Chase",
+    "network": "Visa",
+    "owned": true,
+    "annualFee": 0,
+    "baseRate": 1,
+    "categoryRates": {
+      "dining": 2,
+      "fuel": 2,
+      "transit": 2
+    },
+    "merchantOverrides": [
+      { "merchants": ["amazon", "whole foods", "audible"], "rate": 5, "label": "5% Amazon / Whole Foods" }
+    ],
+    "caps": [],
+    "exclusions": ["rent"],
+    "milestone": null,
+    "notes": "Unlimited 5% back at Amazon.com & Whole Foods with Prime; 2% dining, gas & transit."
+  },
+  {
+    "id": "capital-one-quicksilver",
+    "name": "Capital One Quicksilver",
+    "issuer": "Capital One",
+    "network": "Mastercard",
+    "owned": true,
+    "annualFee": 0,
+    "baseRate": 1.5,
+    "categoryRates": {},
+    "merchantOverrides": [],
+    "caps": [],
+    "exclusions": ["wallet_load"],
+    "milestone": null,
+    "notes": "Flat 1.5% cash back on every purchase. Good baseline, poor vs bonus categories."
+  },
+  {
+    "id": "bilt-mastercard",
+    "name": "Bilt Mastercard",
+    "issuer": "Wells Fargo / Bilt",
+    "network": "Mastercard",
+    "owned": false,
+    "annualFee": 0,
+    "baseRate": 1,
+    "categoryRates": {
+      "rent": 1,
+      "dining": 3,
+      "travel": 2
+    },
+    "merchantOverrides": [],
+    "caps": [],
+    "exclusions": ["wallet_load"],
+    "milestone": null,
+    "notes": "Earns 1x points on rent with zero transaction fees, plus 3x dining & 2x travel."
+  },
+  {
+    "id": "capital-one-savor",
+    "name": "Capital One Savor",
+    "issuer": "Capital One",
+    "network": "Mastercard",
+    "owned": false,
+    "annualFee": 0,
+    "baseRate": 1,
+    "categoryRates": {
+      "dining": 3,
+      "entertainment": 3,
+      "groceries": 3
+    },
+    "merchantOverrides": [
+      { "merchants": ["spotify", "netflix", "ticketmaster", "amc"], "rate": 3, "label": "3% Entertainment & Streaming" }
+    ],
+    "caps": [],
+    "exclusions": ["rent", "wallet_load"],
+    "milestone": null,
+    "notes": "Unlimited 3% on dining, entertainment, popular streaming, and grocery stores."
+  },
+  {
+    "id": "amex-blue-cash-preferred",
+    "name": "Amex Blue Cash Preferred",
+    "issuer": "American Express",
+    "network": "Amex",
+    "owned": false,
+    "annualFee": 95,
+    "baseRate": 1,
+    "categoryRates": {
+      "groceries": 6,
+      "entertainment": 6,
+      "transit": 3,
+      "fuel": 3
+    },
+    "merchantOverrides": [
+      { "merchants": ["netflix", "spotify", "apple", "hulu", "disney"], "rate": 6, "label": "6% US Streaming" }
+    ],
+    "caps": [
+      {
+        "id": "bcp-grocery-cap",
+        "label": "US Supermarkets 6% Cap",
+        "categories": ["groceries"],
+        "maxSpend": 500,
+        "fallbackRate": 1
+      }
+    ],
+    "exclusions": ["rent", "wallet_load"],
+    "milestone": null,
+    "notes": "6% at US supermarkets (up to $6k/yr ~ $500/mo) & select US streaming; 3% transit & gas."
+  }
+]

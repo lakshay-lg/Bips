@@ -1,102 +1,358 @@
-require("dotenv").config();
-const express = require("express");
-const path = require("path");
-const { recommend, analyze, chat } = require("./services/claude");
+import "dotenv/config";
+import express from "express";
+import multer from "multer";
+import path from "path";
+import { fileURLToPath } from "url";
+import { normalizeMarket } from "./engine/categories.js";
+import { parseCsvTransactions } from "./engine/csvParser.js";
+import {
+  analyzePortfolio,
+  optimizeWallet,
+  recommendPurchase,
+} from "./engine/rulesEngine.js";
+import { runAgentChat } from "./services/agent.js";
+import {
+  classifyMerchantWithGemini,
+  discoverCardRuleWithGemini,
+  explainRecommendationWithGemini,
+  getAiStatus,
+  ingestDocumentWithGemini,
+} from "./services/gemini.js";
+import {
+  addTransaction,
+  addTransactionsBatch,
+  deleteCard,
+  deleteTransaction,
+  getState,
+  resetMarket,
+  updateCard,
+  updateSettings,
+  upsertCard,
+} from "./services/store.js";
 
-const cards = require("./data/cards.json");
-const transactions = require("./data/transactions.json");
-
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const app = express();
-app.use(express.json());
+const upload = multer({
+  storage: multer.memoryStorage(),
+  limits: { fileSize: 15 * 1024 * 1024 },
+});
 
-// In production, serve the built React app from backend process
+app.use(express.json({ limit: "4mb" }));
+
+function resolveMarket(req) {
+  return normalizeMarket(req.query?.market || req.body?.market || "US");
+}
+
+const SAMPLE_STATEMENTS = {
+  US: `Date,Merchant,Amount,Card
+2026-12-11,Whole Foods Market,$168.00,Amazon Prime Visa
+2026-12-17,Equinox Fitness,$260.00,Capital One Quicksilver
+2026-12-17,Delta Air Lines,$385.00,Capital One Quicksilver
+2026-12-18,Whole Foods Market,$142.50,Capital One Quicksilver
+2026-12-18,Sweetgreen,$24.80,Amex Gold`,
+  IN: `Date,Merchant,Amount,Card
+2026-12-15,BigBasket,₹3950,HDFC MoneyBack+
+2026-12-17,IndiGo Airlines,₹9450,HDFC MoneyBack+
+2026-12-17,Flipkart,₹7200,ICICI Amazon Pay
+2026-12-18,Swiggy Instamart,₹2150,HDFC MoneyBack+
+2026-12-18,Zomato,₹1320,HDFC Regalia Gold`,
+};
+
+// Serve production React build
 if (process.env.NODE_ENV === "production") {
   const staticPath = path.join(__dirname, "../frontend/dist");
   app.use(express.static(staticPath));
 }
 
-// ── /api/cards ───────────────────────────────────────────────────────────────
-app.get("/api/cards", (req, res) => res.json(cards));
+// ── Health ───────────────────────────────────────────────────────────────────
+app.get("/api/health", (req, res) => {
+  res.json({
+    status: "ok",
+    app: "Bips",
+    ai: getAiStatus(),
+    markets: ["US", "IN"],
+  });
+});
 
-// ── /api/recommend ──────────────────────────────────────────────────────────
-// Hero feature: "I'm about to spend ₹2000 on Zomato — which card?"
+// ── Cards ────────────────────────────────────────────────────────────────────
+app.get("/api/cards", (req, res) => {
+  const market = resolveMarket(req);
+  const { cards } = getState(market);
+  res.json({ market, cards });
+});
+
+app.post("/api/cards", (req, res) => {
+  const market = resolveMarket(req);
+  const cardInput = req.body?.card || req.body;
+  if (!cardInput?.name) {
+    return res.status(400).json({ error: "Card name is required" });
+  }
+  const saved = upsertCard(market, cardInput);
+  res.json({ market, card: saved });
+});
+
+app.patch("/api/cards/:id", (req, res) => {
+  const market = resolveMarket(req);
+  const updated = updateCard(market, req.params.id, req.body || {});
+  if (!updated) return res.status(404).json({ error: "Card not found" });
+  res.json({ market, card: updated });
+});
+
+app.delete("/api/cards/:id", (req, res) => {
+  const market = resolveMarket(req);
+  const deleted = deleteCard(market, req.params.id);
+  if (!deleted) return res.status(404).json({ error: "Card not found" });
+  res.json({ ok: true, market });
+});
+
+app.post("/api/cards/discover", async (req, res) => {
+  const market = resolveMarket(req);
+  const { query } = req.body || {};
+  if (!query || !String(query).trim()) {
+    return res.status(400).json({ error: "Card name or query is required" });
+  }
+  try {
+    const discovered = await discoverCardRuleWithGemini({
+      query: String(query).trim(),
+      market,
+    });
+    res.json({ market, ...discovered });
+  } catch (err) {
+    const status = err.status || 500;
+    res.status(status).json({ error: err.message, code: err.code || "DISCOVER_FAILED" });
+  }
+});
+
+// ── Transactions ─────────────────────────────────────────────────────────────
+app.get("/api/transactions", (req, res) => {
+  const market = resolveMarket(req);
+  const { cards, transactions } = getState(market);
+  const audit = analyzePortfolio({ transactions, cards, market });
+  res.json({ market, transactions: audit.enrichedTransactions });
+});
+
+app.post("/api/transactions", async (req, res) => {
+  const market = resolveMarket(req);
+  const { merchant, amount, category, date, cardUsed, cashbackEarned } = req.body || {};
+  if (!merchant || !amount || Number(amount) <= 0) {
+    return res.status(400).json({ error: "merchant and positive amount are required" });
+  }
+  const resolvedCat =
+    category || (await classifyMerchantWithGemini(merchant, market)).category;
+  const saved = addTransaction(market, {
+    merchant,
+    amount: Number(amount),
+    category: resolvedCat,
+    date,
+    cardUsed,
+    cashbackEarned,
+  });
+  res.status(201).json({ market, transaction: saved });
+});
+
+app.post("/api/transactions/batch", (req, res) => {
+  const market = resolveMarket(req);
+  const items = Array.isArray(req.body?.transactions) ? req.body.transactions : [];
+  if (items.length === 0) {
+    return res.status(400).json({ error: "transactions array is required" });
+  }
+  const added = addTransactionsBatch(market, items);
+  res.status(201).json({ market, count: added.length, transactions: added });
+});
+
+app.delete("/api/transactions/:id", (req, res) => {
+  const market = resolveMarket(req);
+  const removed = deleteTransaction(market, req.params.id);
+  if (!removed) return res.status(404).json({ error: "Transaction not found" });
+  res.json({ ok: true, market });
+});
+
+// ── Multimodal & CSV Ingestion ───────────────────────────────────────────────
+app.post("/api/ingest", upload.single("file"), async (req, res) => {
+  const market = resolveMarket(req);
+  const { cards, transactions: existing } = getState(market);
+  const ownedCards = cards.filter((c) => c.owned !== false);
+  const defaultCard = ownedCards[0]?.name || "";
+
+  try {
+    // 1. Sample statement shortcut
+    if (req.body?.sample) {
+      const staged = parseCsvTransactions(SAMPLE_STATEMENTS[market], existing, defaultCard);
+      return res.json({
+        market,
+        source: "sample-statement-csv",
+        model: "deterministic-csv-parser",
+        statementCardHint: defaultCard,
+        transactions: staged,
+        duplicateCount: staged.filter((t) => t.isDuplicate).length,
+      });
+    }
+
+    // 2. Raw CSV text
+    if (req.body?.csvText) {
+      const staged = parseCsvTransactions(req.body.csvText, existing, defaultCard);
+      return res.json({
+        market,
+        source: "csv-text",
+        model: "deterministic-csv-parser",
+        statementCardHint: defaultCard,
+        transactions: staged,
+        duplicateCount: staged.filter((t) => t.isDuplicate).length,
+      });
+    }
+
+    // 3. Uploaded file (CSV or PDF/Image via Gemini 4 Hydrogen)
+    const file = req.file;
+    if (!file) {
+      return res.status(400).json({ error: "Provide a PDF, image, CSV file, or sample=true" });
+    }
+
+    const isCsv =
+      file.mimetype === "text/csv" ||
+      file.originalname.toLowerCase().endsWith(".csv") ||
+      file.mimetype === "text/plain";
+
+    if (isCsv) {
+      const text = file.buffer.toString("utf8");
+      const staged = parseCsvTransactions(text, existing, defaultCard);
+      return res.json({
+        market,
+        source: "csv-file",
+        model: "deterministic-csv-parser",
+        statementCardHint: defaultCard,
+        transactions: staged,
+        duplicateCount: staged.filter((t) => t.isDuplicate).length,
+      });
+    }
+
+    const result = await ingestDocumentWithGemini({
+      buffer: file.buffer,
+      mimeType: file.mimetype || "application/pdf",
+      filename: file.originalname,
+      market,
+      ownedCards,
+      existingTransactions: existing,
+    });
+
+    res.json({ market, ...result });
+  } catch (err) {
+    const status = err.status || 500;
+    res.status(status).json({ error: err.message, code: err.code || "INGEST_FAILED" });
+  }
+});
+
+// ── Portfolio Analysis ───────────────────────────────────────────────────────
+app.post("/api/analyze", (req, res) => {
+  const market = resolveMarket(req);
+  const { cards, transactions, settings } = getState(market);
+  const audit = analyzePortfolio({ transactions, cards, market });
+  res.json({ ...audit, settings });
+});
+
+// ── Live Purchase Router ─────────────────────────────────────────────────────
 app.post("/api/recommend", async (req, res) => {
-  const { merchant, amount, category } = req.body;
-
-  if (!merchant || !amount) {
-    return res.status(400).json({ error: "merchant and amount are required" });
+  const market = resolveMarket(req);
+  const { merchant, amount, category, month } = req.body || {};
+  if (!merchant || !amount || Number(amount) <= 0) {
+    return res.status(400).json({ error: "merchant and positive amount are required" });
   }
 
   try {
-    const result = await recommend({ merchant, amount, category, cards });
-    res.json(result);
+    const { cards, transactions } = getState(market);
+    let resolvedCat = category;
+    let classificationSource = "explicit";
+    if (!resolvedCat) {
+      const cls = await classifyMerchantWithGemini(merchant, market);
+      resolvedCat = cls.category;
+      classificationSource = cls.source;
+    }
+
+    const recommendation = recommendPurchase({
+      merchant: String(merchant).trim(),
+      amount: Number(amount),
+      category: resolvedCat,
+      month,
+      cards,
+      transactions,
+      market,
+    });
+
+    const reasoning = await explainRecommendationWithGemini({
+      merchant: String(merchant).trim(),
+      amount: Number(amount),
+      market,
+      recommendation,
+    });
+
+    res.json({
+      ...recommendation,
+      classificationSource,
+      reasoning,
+      // Backward-friendly top-level fields
+      bestCard: recommendation.best?.cardName || null,
+      cashbackRate: recommendation.best?.effectiveRatePct ?? 0,
+      cashbackAmount: recommendation.best?.rewardAmount ?? 0,
+      effectiveBps: recommendation.best?.effectiveBps ?? 0,
+      alternatives: recommendation.rankedOwned.slice(1),
+    });
   } catch (err) {
-    if (err.message === "Claude API timeout") {
-      return res.status(504).json({ error: "AI response timed out. Try again." });
-    }
-    if (err instanceof SyntaxError) {
-      return res.status(500).json({ error: "AI response malformed" });
-    }
-    if (err.status === 529 || err.message?.includes("Overloaded")) {
-      return res.status(503).json({ error: "Claude API is overloaded. Please try again in a moment." });
-    }
     console.error("[/api/recommend]", err.message);
-    res.status(500).json({ error: "Internal server error" });
+    res.status(500).json({ error: err.message || "Failed to evaluate recommendation" });
   }
 });
 
-// ── /api/analyze ─────────────────────────────────────────────────────────────
-// Dashboard: full transaction history analysis + missed savings breakdown
-app.post("/api/analyze", async (req, res) => {
-  try {
-    const result = await analyze({ transactions, cards });
-    res.json(result);
-  } catch (err) {
-    if (err.message === "Claude API timeout") {
-      return res.status(504).json({ error: "AI response timed out. Try again." });
-    }
-    if (err instanceof SyntaxError) {
-      return res.status(500).json({ error: "AI response malformed" });
-    }
-    if (err.status === 529 || err.message?.includes("Overloaded")) {
-      return res.status(503).json({ error: "Claude API is overloaded. Please try again in a moment." });
-    }
-    console.error("[/api/analyze]", err.message);
-    res.status(500).json({ error: "Internal server error" });
-  }
+// ── Wallet What-If Optimizer ─────────────────────────────────────────────────
+app.post("/api/wallet/optimize", (req, res) => {
+  const market = resolveMarket(req);
+  const { cards, transactions } = getState(market);
+  const report = optimizeWallet({ transactions, cards, market });
+  res.json(report);
 });
 
-// ── /api/chat ────────────────────────────────────────────────────────────────
-// Conversational advisor; client sends {message, history} where history is
-// an array of {role, content} pairs for multi-turn context.
+// ── Tool-Calling AI Agent Chat ───────────────────────────────────────────────
 app.post("/api/chat", async (req, res) => {
-  const { message, history } = req.body;
-
-  if (!message) {
+  const market = resolveMarket(req);
+  const { message, history } = req.body || {};
+  if (!message || !String(message).trim()) {
     return res.status(400).json({ error: "message is required" });
   }
 
   try {
-    const reply = await chat({
-      userMessage: message,
+    const { cards, transactions } = getState(market);
+    const result = await runAgentChat({
+      userMessage: String(message).trim(),
+      history: Array.isArray(history) ? history : [],
       transactions,
       cards,
-      history: history || [],
+      market,
     });
-    res.json({ reply });
+    res.json({ market, ...result });
   } catch (err) {
-    if (err.message === "Claude API timeout") {
-      return res.status(504).json({ error: "AI response timed out. Try again." });
-    }
-    if (err.status === 529 || err.message?.includes("Overloaded")) {
-      return res.status(503).json({ error: "Claude API is overloaded. Please try again in a moment." });
-    }
     console.error("[/api/chat]", err.message);
-    res.status(500).json({ error: "Internal server error" });
+    res.status(500).json({ error: err.message || "Agent execution failed" });
   }
 });
 
-// Catch-all: send React app for client-side routing (production only)
+// ── Settings & Reset ─────────────────────────────────────────────────────────
+app.get("/api/settings", (req, res) => {
+  const market = resolveMarket(req);
+  const { settings } = getState(market);
+  res.json({ market, settings });
+});
+
+app.patch("/api/settings", (req, res) => {
+  const market = resolveMarket(req);
+  const settings = updateSettings(market, req.body || {});
+  res.json({ market, settings });
+});
+
+app.post("/api/reset", (req, res) => {
+  const market = resolveMarket(req);
+  const state = resetMarket(market);
+  res.json({ ok: true, market, settings: state.settings });
+});
+
+// SPA fallback in production
 if (process.env.NODE_ENV === "production") {
   app.get("*", (req, res) => {
     res.sendFile(path.join(__dirname, "../frontend/dist/index.html"));
@@ -105,5 +361,8 @@ if (process.env.NODE_ENV === "production") {
 
 const PORT = process.env.PORT || 3001;
 app.listen(PORT, () => {
-  console.log(`CardSense backend running on port ${PORT} [${process.env.NODE_ENV || "development"}]`);
+  const ai = getAiStatus();
+  console.log(
+    `Bips backend listening on http://localhost:${PORT} [${process.env.NODE_ENV || "development"}] · AI: ${ai.mode} (${ai.model})`
+  );
 });

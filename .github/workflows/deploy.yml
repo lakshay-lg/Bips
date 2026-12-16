@@ -5,7 +5,7 @@ on:
     branches: [main]
 
 env:
-  IMAGE_NAME: ${{ github.repository_owner }}/cardsense
+  IMAGE_NAME: ${{ github.repository_owner }}/bips
 
 jobs:
   build-push:
