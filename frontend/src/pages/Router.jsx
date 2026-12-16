@@ -113,14 +113,10 @@ export default function Router() {
           e.preventDefault();
           evaluate();
         }}
-        className="panel"
+        className="panel router-form"
         style={{
           padding: 14,
-          display: "grid",
-          gridTemplateColumns: "1.6fr 0.8fr 1fr auto",
-          gap: 10,
           marginBottom: 14,
-          alignItems: "center",
         }}
       >
         <input
@@ -258,7 +254,7 @@ export default function Router() {
                     )}
                   </button>
                   {loggedDone && (
-                    <button className="btn-secondary" onClick={() => navigate("/ledger")}>
+                    <button className="btn-secondary" onClick={() => navigate("/credit/ledger")}>
                       View in Ledger <ArrowRight size={13} />
                     </button>
                   )}
@@ -293,7 +289,7 @@ export default function Router() {
                   (+{formatBps(result.catalogUpgradeHint.bpsLift)} higher than your wallet).
                 </div>
               </div>
-              <button className="btn-secondary" onClick={() => navigate("/wallet")}>
+              <button className="btn-secondary" onClick={() => navigate("/credit/wallet")}>
                 Simulate in Wallet <ArrowRight size={13} />
               </button>
             </div>

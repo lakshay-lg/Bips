@@ -1,8 +1,11 @@
 # Bips
 
-**Auditable AI Credit Intelligence & Spend-Routing Engine — powered by deterministic financial rules and Google Gemini 4 Hydrogen (`@google/genai`).**
+**Auditable AI Financial Intelligence Suite (Consumer Credit + Public Equities) — powered by deterministic rules engines and Google Gemini 4 Hydrogen (`@google/genai`).**
 
-Bips treats a consumer's credit card portfolio like a yield-bearing asset book across both **US (`$`)** and **India (`₹`)** markets. Rather than letting an LLM guess financial math, Bips separates **unstructured ingestion and reasoning** (Gemini 4 Hydrogen) from **deterministic calculation** (Node.js rules engine with monthly cap splitting, merchant-partner overrides, exclusions, and basis-point audit lineage).
+Bips offers two focused workspaces accessible from the landing launcher (`/`) and an always-visible top-bar toggle (`Credit` | `Equities`), responsive across desktop and mobile:
+
+1. **Bips Credit (`/credit`)** — Treats a consumer's credit card portfolio like a yield-bearing asset book across **US (`$`)** and **India (`₹`)** markets with deterministic cap splitting, merchant-partner overrides, exclusions, multimodal PDF/Excel/CSV/receipt ingestion, and a tool-calling Gemini 4 Hydrogen agent.
+2. **Bips Equities (`/equities`, FINN port)** — NSE Equity Surveillance across 20 core holdings and 2,635 symbols with filing materiality triage, unusual volume/price thresholds, word-for-word **Earnings Promise Ledger** verification (`INFY`, `KAYNES`) with constant-currency/bank accounting guardrails, and grounded Gemini 4 Hydrogen IC briefs.
 
 ---
 

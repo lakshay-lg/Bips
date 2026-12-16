@@ -114,7 +114,7 @@ export default function Overview() {
           <button className="btn-secondary" onClick={() => setIngestOpen(true)}>
             <Upload size={14} /> Import Statement
           </button>
-          <button className="btn-primary" onClick={() => navigate("/agent")}>
+          <button className="btn-primary" onClick={() => navigate("/credit/agent")}>
             <Bot size={14} /> Ask Bips Agent
           </button>
         </div>
@@ -224,7 +224,7 @@ export default function Overview() {
               return (
                 <button
                   key={cat.category}
-                  onClick={() => navigate(`/ledger?category=${cat.category}`)}
+                  onClick={() => navigate(`/credit/ledger?category=${cat.category}`)}
                   style={{
                     background: "none",
                     border: "none",
@@ -267,7 +267,7 @@ export default function Overview() {
                 Click any row to inspect exact deterministic calculation trace
               </div>
             </div>
-            <button className="btn-secondary" style={{ fontSize: 12, padding: "6px 11px" }} onClick={() => navigate("/ledger?filter=missed")}>
+            <button className="btn-secondary" style={{ fontSize: 12, padding: "6px 11px" }} onClick={() => navigate("/credit/ledger?filter=missed")}>
               View All <ArrowUpRight size={13} />
             </button>
           </div>

@@ -405,3 +405,174 @@ Rules:
     model: getModelName(),
   };
 }
+
+/**
+ * Generate a strictly grounded Investment Committee brief (or answer an analyst question)
+ * for an NSE equity using only its deterministic financial tables, Promise Ledger, and filings.
+ */
+export async function generateEquityMemoWithGemini({ research, filings = [], question = "" }) {
+  const ai = getClient();
+
+  const buildFallbackMemo = () => {
+    const h = research.headline;
+    const t = research.trajectory || {};
+    const c = research.cash_quality || {};
+    const l = research.ledger;
+    const lines = [
+      `**${research.name} (${research.symbol}) — Deterministic IC Snapshot**`,
+      `- **Valuation & Returns:** Market Cap Rs ${research.top_ratios?.["Market Cap"] ?? "n/a"} cr, P/E ${research.top_ratios?.["Stock P/E"] ?? "n/a"}, ROCE ${research.top_ratios?.ROCE ?? "n/a"}%.`,
+    ];
+    if (h?.lines?.length) {
+      const summaryLine = h.lines.map((x) => `${x.label}: Rs ${x.value} cr (${x.yoy_pct ?? "n/a"}% YoY)`).join(" · ");
+      lines.push(`- **Latest Quarter (${h.period}):** ${summaryLine}.`);
+    }
+    if (t.revenue_cagr_3y != null || t.pat_cagr_3y != null) {
+      lines.push(`- **3Y Trajectory:** Revenue CAGR ${t.revenue_cagr_3y ?? "n/a"}%, PAT CAGR ${t.pat_cagr_3y ?? "n/a"}%.`);
+    }
+    if (c.bank) {
+      lines.push(`- **Cash Quality:** ${c.note}`);
+    } else if (c.cfo_to_pat_3y_pct != null) {
+      lines.push(`- **Cash Conversion (3Y CFO/PAT):** ${c.cfo_to_pat_3y_pct}%, 3Y FCF Rs ${c.fcf_3y ?? "n/a"} cr.`);
+    }
+    if (l?.status === "ready") {
+      lines.push(`- **Promise Ledger:** Kept ${l.kept} of ${l.scored} scoreable guidance targets across ${l.calls_read?.length || 0} calls.`);
+    }
+    return {
+      memo: lines.join("\n"),
+      mode: "deterministic-fallback",
+      model: "local-rules-engine",
+      modelDisplayName: "Local Engine",
+    };
+  };
+
+  if (!ai) return buildFallbackMemo();
+
+  const payload = {
+    symbol: research.symbol,
+    name: research.name,
+    top_ratios: research.top_ratios,
+    headline: research.headline,
+    trajectory_summary: {
+      revenue_cagr_3y: research.trajectory?.revenue_cagr_3y,
+      revenue_cagr_5y: research.trajectory?.revenue_cagr_5y,
+      pat_cagr_3y: research.trajectory?.pat_cagr_3y,
+      margin_change_3y_pts: research.trajectory?.margin_change_3y_pts,
+    },
+    cash_quality: {
+      bank: research.cash_quality?.bank,
+      cfo_to_pat_3y_pct: research.cash_quality?.cfo_to_pat_3y_pct,
+      fcf_3y: research.cash_quality?.fcf_3y,
+      note: research.cash_quality?.note,
+    },
+    balance_sheet_summary: {
+      period: research.balance_sheet?.period,
+      equity: research.balance_sheet?.equity,
+      borrowings: research.balance_sheet?.borrowings,
+      debt_to_equity: research.balance_sheet?.debt_to_equity,
+      roce_pct: research.balance_sheet?.roce_pct,
+    },
+    promise_ledger: research.ledger?.status === "ready"
+      ? {
+          scored: research.ledger.scored,
+          kept: research.ledger.kept,
+          rows: research.ledger.rows,
+        }
+      : { status: research.ledger?.status || "not_built" },
+    recent_filings: filings.slice(0, 5).map((f) => ({
+      ts: f.ts,
+      category: f.category,
+      tier: f.tier,
+      title: f.title,
+      note: f.note,
+    })),
+  };
+
+  const userTask = question?.trim()
+    ? `Answer this analyst question strictly from the verified JSON below: "${question.trim()}"`
+    : "Write a crisp 4-bullet Investment Committee (IC) brief covering: (1) Latest Quarter & Trajectory, (2) Cash Quality & Balance Sheet (respecting bank rules if bank=true), (3) Management Promise Ledger credibility (if ready, noting any 'not comparable' or 'missed' verdicts), and (4) Material Filing Signals / Key Risks.";
+
+  try {
+    const model = getModelName();
+    const response = await withTimeout(
+      ai.models.generateContent({
+        model,
+        contents: `${userTask}\n\nVERIFIED DATA:\n${JSON.stringify(payload)}`,
+        config: {
+          systemInstruction:
+            "You are Bips Equities IC Analyst. NEVER invent financial numbers or alter verdicts. Cite exact Rs crore / % figures from the provided JSON. If a metric is null or marked not comparable, explicitly state why instead of guessing. Keep output concise with markdown bullets.",
+        },
+      }),
+      25000
+    );
+    return {
+      memo: response.text?.trim() || buildFallbackMemo().memo,
+      mode: "gemini-live",
+      model,
+      modelDisplayName: formatModelDisplayName(model),
+    };
+  } catch {
+    return buildFallbackMemo();
+  }
+}
+
+/**
+ * Live Google Search grounded equity research for NSE symbols outside the 21-stock cached bundle.
+ */
+export async function researchUncachedEquityWithGemini({ symbol, name }) {
+  const ai = getClient();
+  if (!ai) {
+    return {
+      cached: false,
+      symbol,
+      name,
+      liveResearch: null,
+      sources: [],
+      message:
+        "Add GEMINI_API_KEY in backend/.env for live Google Search equity research on uncached NSE tickers. Cached dossiers are pre-loaded for all 20 portfolio stocks + ASIANPAINT.",
+    };
+  }
+
+  try {
+    const model = getModelName();
+    const response = await withTimeout(
+      ai.models.generateContent({
+        model,
+        contents: `Provide an up-to-date fundamental equity research snapshot for NSE-listed Indian company ${name} (NSE: ${symbol}). Include:
+1. Approximate Market Cap (Rs crore), Current Share Price (Rs), Stock P/E, ROE/ROCE.
+2. Latest reported quarterly revenue & net profit performance (YoY/QoQ trends).
+3. Core business drivers, balance sheet / cash flow quality, and 2-3 key risks.
+Keep it crisp, factual, and institutional.`,
+        config: {
+          tools: [{ googleSearch: {} }],
+        },
+      }),
+      30000
+    );
+
+    const chunks = response.candidates?.[0]?.groundingMetadata?.groundingChunks || [];
+    const sources = chunks
+      .filter((c) => c.web?.uri)
+      .map((c) => ({ title: c.web.title || c.web.uri, uri: c.web.uri }))
+      .filter((s, idx, arr) => arr.findIndex((x) => x.uri === s.uri) === idx)
+      .slice(0, 6);
+
+    return {
+      cached: false,
+      symbol,
+      name,
+      liveResearch: response.text?.trim() || "No live research summary returned.",
+      sources,
+      model,
+      modelDisplayName: formatModelDisplayName(model),
+    };
+  } catch (err) {
+    return {
+      cached: false,
+      symbol,
+      name,
+      liveResearch: null,
+      sources: [],
+      message: `Live lookup failed: ${err.message}`,
+    };
+  }
+}

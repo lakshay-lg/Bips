@@ -16,9 +16,19 @@ import {
   classifyMerchantWithGemini,
   discoverCardRuleWithGemini,
   explainRecommendationWithGemini,
+  generateEquityMemoWithGemini,
   getAiStatus,
   ingestDocumentWithGemini,
+  researchUncachedEquityWithGemini,
 } from "./services/gemini.js";
+import {
+  getAlerts as getEquitiesAlerts,
+  getAllSymbols as getEquitiesSymbols,
+  getBrief as getEquitiesBrief,
+  getCachedCompanyResearch,
+  getPriceSeries as getEquitiesPriceSeries,
+  loadAnnouncements,
+} from "./equities/equitiesService.js";
 import {
   addTransaction,
   addTransactionsBatch,
@@ -367,6 +377,55 @@ app.post("/api/reset", (req, res) => {
   const market = resolveMarket(req);
   const state = resetMarket(market);
   res.json({ ok: true, market, settings: state.settings });
+});
+
+// ── Equities Surveillance (FINN Port) ────────────────────────────────────────
+app.get("/api/equities/brief", (req, res) => {
+  const hours = Math.min(24 * 90, Math.max(1, Number(req.query?.hours || 720)));
+  res.json(getEquitiesBrief(hours));
+});
+
+app.get("/api/equities/alerts", (req, res) => {
+  const volume_multiple = Number(req.query?.volume_multiple || 2.0);
+  const price_move_pct = Number(req.query?.price_move_pct || 4.0);
+  res.json(getEquitiesAlerts({ volume_multiple, price_move_pct }));
+});
+
+app.get("/api/equities/prices/:symbol", (req, res) => {
+  const sessions = Number(req.query?.sessions || 60);
+  const data = getEquitiesPriceSeries(req.params.symbol, sessions);
+  if (!data.series.length) {
+    return res.status(404).json({ error: `No price data for ${req.params.symbol}` });
+  }
+  res.json(data);
+});
+
+app.get("/api/equities/symbols", (req, res) => {
+  res.json(getEquitiesSymbols());
+});
+
+app.get("/api/equities/research/:symbol", async (req, res) => {
+  const data = getCachedCompanyResearch(req.params.symbol);
+  if (data.error === "UNKNOWN_SYMBOL") {
+    return res.status(404).json({ error: `${req.params.symbol.toUpperCase()} is not an NSE symbol` });
+  }
+  if (!data.cached) {
+    const live = await researchUncachedEquityWithGemini({ symbol: data.symbol, name: data.name });
+    return res.json(live);
+  }
+  res.json(data);
+});
+
+app.post("/api/equities/memo", async (req, res) => {
+  const { symbol, question } = req.body || {};
+  if (!symbol) return res.status(400).json({ error: "symbol is required" });
+  const data = getCachedCompanyResearch(symbol);
+  if (data.error === "UNKNOWN_SYMBOL" || !data.cached) {
+    return res.status(404).json({ error: `No cached financial tables for ${symbol}` });
+  }
+  const filings = loadAnnouncements().filter((a) => a.symbol === data.symbol);
+  const result = await generateEquityMemoWithGemini({ research: data, filings, question });
+  res.json({ symbol: data.symbol, ...result });
 });
 
 // SPA fallback in production

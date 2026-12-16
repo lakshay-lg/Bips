@@ -197,7 +197,7 @@ export function SearchPanel({ onClose }) {
                   key={c.category}
                   className="table-row-hover"
                   onClick={() => {
-                    navigate(`/ledger?category=${c.category}`);
+                    navigate(`/credit/ledger?category=${c.category}`);
                     onClose();
                   }}
                   style={{
@@ -227,7 +227,7 @@ export function SearchPanel({ onClose }) {
                   key={c.id}
                   className="table-row-hover"
                   onClick={() => {
-                    navigate("/wallet");
+                    navigate("/credit/wallet");
                     onClose();
                   }}
                   style={{

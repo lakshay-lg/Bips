@@ -114,13 +114,9 @@ export default function Ledger() {
       {showAdd && (
         <form
           onSubmit={handleAdd}
-          className="panel"
+          className="panel ledger-add-form"
           style={{
             padding: 16,
-            display: "grid",
-            gridTemplateColumns: "0.9fr 1.4fr 0.8fr 1fr 1.2fr auto",
-            gap: 10,
-            alignItems: "center",
           }}
         >
           <input

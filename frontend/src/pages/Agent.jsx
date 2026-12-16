@@ -179,7 +179,7 @@ export default function Agent() {
   const totalToolsUsed = messages.reduce((s, m) => s + (m.toolTrace?.length || 0), 0);
 
   return (
-    <div style={{ display: "flex", height: "calc(100vh - var(--nav-h))", overflow: "hidden" }}>
+    <div className="agent-layout">
       {/* Main chat pane */}
       <div style={{ flex: 1, display: "flex", flexDirection: "column", overflow: "hidden" }}>
         <div
@@ -304,19 +304,7 @@ export default function Agent() {
       </div>
 
       {/* Live Context Rail (100% real data) */}
-      <aside
-        style={{
-          width: 280,
-          flexShrink: 0,
-          borderLeft: "1px solid var(--border)",
-          background: "var(--surface)",
-          padding: 18,
-          overflowY: "auto",
-          display: "flex",
-          flexDirection: "column",
-          gap: 12,
-        }}
-      >
+      <aside className="agent-rail">
         <div className="eyebrow">Live Portfolio Context</div>
 
         {topCard && (
