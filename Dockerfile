@@ -1,5 +1,5 @@
 # ── Stage 1: Build Bips React frontend ────────────────────────────────────────
-FROM node:22-alpine AS frontend-build
+FROM public.ecr.aws/docker/library/node:22-alpine AS frontend-build
 WORKDIR /app/frontend
 COPY frontend/package*.json ./
 RUN npm ci
@@ -7,7 +7,7 @@ COPY frontend/ ./
 RUN npm run build
 
 # ── Stage 2: Production Bips image ────────────────────────────────────────────
-FROM node:22-alpine AS production
+FROM public.ecr.aws/docker/library/node:22-alpine AS production
 WORKDIR /app
 
 # Install backend production dependencies only
