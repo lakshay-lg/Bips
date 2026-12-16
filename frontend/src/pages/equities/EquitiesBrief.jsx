@@ -391,11 +391,16 @@ export default function EquitiesBrief() {
                   </span>
                 </div>
 
-                {r.triggered && (
-                  <div className="mono" style={{ fontSize: 12, color: "var(--amber-text)", lineHeight: 1.1 }}>
-                    {r.volume_multiple}x vol
-                  </div>
-                )}
+                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", width: "100%", fontSize: 12 }}>
+                  <span className="mono" style={{ color: r.triggered ? "var(--amber-text)" : "var(--text-muted)", lineHeight: 1.1 }}>
+                    {r.volume_multiple != null ? `${r.volume_multiple}x vol` : "—"}
+                  </span>
+                  {r.triggered && (
+                    <span className="mono" style={{ fontSize: 12, fontWeight: 700, color: "var(--amber-text)", lineHeight: 1.1 }}>
+                      Alert
+                    </span>
+                  )}
+                </div>
 
                 {/* Proportional magnitude bar along bottom */}
                 <span

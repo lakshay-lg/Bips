@@ -314,6 +314,7 @@ export default function Overview() {
                       stroke="#F3F4F6"
                       strokeWidth={2}
                       strokeDasharray="4 4"
+                      isAnimationActive={false}
                       dot={{ r: 4.5, fill: "#101216", stroke: "#F3F4F6", strokeWidth: 2 }}
                       activeDot={{ r: 6, fill: "#34D399", stroke: "#08090C", strokeWidth: 2 }}
                     />
@@ -365,6 +366,7 @@ export default function Overview() {
                       stroke="#FBBF24"
                       strokeWidth={2}
                       strokeDasharray="4 4"
+                      isAnimationActive={false}
                       dot={{ r: 4, fill: "#101216", stroke: "#FBBF24", strokeWidth: 2 }}
                     />
                     <Line
@@ -373,6 +375,7 @@ export default function Overview() {
                       dataKey="actualYieldBps"
                       stroke="#34D399"
                       strokeWidth={2.3}
+                      isAnimationActive={false}
                       dot={{ r: 4.5, fill: "#101216", stroke: "#34D399", strokeWidth: 2 }}
                       activeDot={{ r: 6, fill: "#34D399", stroke: "#08090C", strokeWidth: 2 }}
                     />

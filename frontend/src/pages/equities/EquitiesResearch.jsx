@@ -692,6 +692,7 @@ export default function EquitiesResearch() {
                         dataKey="opm"
                         stroke="#FBBF24"
                         strokeWidth={2.2}
+                        isAnimationActive={false}
                         dot={{ r: 4, fill: "#101216", stroke: "#FBBF24", strokeWidth: 2 }}
                         activeDot={{ r: 5.5, fill: "#FBBF24", stroke: "#08090C", strokeWidth: 2 }}
                       />

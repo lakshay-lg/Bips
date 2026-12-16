@@ -72,12 +72,12 @@ export default function WorkspaceLauncher() {
         }}
       />
 
-      <div className="page-shell" style={{ maxWidth: 1160, paddingTop: 44, position: "relative" }}>
+      <div className="page-shell" style={{ maxWidth: 1160, paddingTop: 28, paddingBottom: 40, position: "relative" }}>
         {/* Editorial Masthead */}
         <div
           style={{
-            marginBottom: 32,
-            paddingBottom: 24,
+            marginBottom: 22,
+            paddingBottom: 18,
             borderBottom: "1px solid var(--border)",
             display: "flex",
             justifyContent: "space-between",
@@ -323,10 +323,10 @@ export default function WorkspaceLauncher() {
         <div
           className="grid-3"
           style={{
-            marginTop: 28,
-            paddingTop: 22,
+            marginTop: 20,
+            paddingTop: 18,
             borderTop: "1px solid var(--border)",
-            gap: 22,
+            gap: 20,
           }}
         >
           <div style={{ display: "flex", gap: 12, alignItems: "flex-start" }}>
