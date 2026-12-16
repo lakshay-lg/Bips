@@ -46,7 +46,7 @@ function KPICard({ label, value, badge, sub, tone = "default" }) {
       <div className="mono" style={{ fontSize: 28, fontWeight: 700, color: valueColor, lineHeight: 1.1, marginBottom: 6 }}>
         {value}
       </div>
-      <div style={{ fontSize: 12, color: "var(--text-secondary)" }}>{sub}</div>
+      <div style={{ fontSize: 13, color: "var(--text-secondary)" }}>{sub}</div>
     </div>
   );
 }
@@ -102,10 +102,10 @@ export default function Overview() {
       {/* Header */}
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-end", flexWrap: "wrap", gap: 12 }}>
         <div>
-          <div className="eyebrow" style={{ color: "var(--emerald)", marginBottom: 6 }}>
-            PORTFOLIO AUDIT · {summary.dateRange ? `${summary.dateRange.start} → ${summary.dateRange.end}` : "LIVE"}
+          <div className="eyebrow" style={{ color: "var(--emerald)", marginBottom: 4 }}>
+            CREDIT AUDIT · {summary.dateRange ? `${summary.dateRange.start} → ${summary.dateRange.end}` : "LIVE"}
           </div>
-          <h1 style={{ fontSize: 28, fontWeight: 700, letterSpacing: "-0.02em", lineHeight: 1.1 }}>
+          <h1 className="display-title" style={{ fontSize: 32, lineHeight: 1.12 }}>
             Yield &amp; Leakage Telemetry
           </h1>
         </div>
@@ -161,17 +161,17 @@ export default function Overview() {
         <div className="panel" style={{ padding: 20 }}>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: 16 }}>
             <div>
-              <div style={{ fontSize: 15, fontWeight: 700 }}>Monthly Rewards Captured vs Leakage</div>
-              <div style={{ fontSize: 12, color: "var(--text-muted)" }}>
+              <div style={{ fontSize: 16, fontWeight: 700 }}>Monthly Rewards Captured vs Leakage</div>
+              <div style={{ fontSize: 13, color: "var(--text-muted)" }}>
                 Chronological cap-aware attribution across billing cycles
               </div>
             </div>
-            <div style={{ display: "flex", gap: 12, fontSize: 11, color: "var(--text-secondary)" }}>
+            <div style={{ display: "flex", gap: 12, fontSize: 12, color: "var(--text-secondary)" }}>
               <span style={{ display: "inline-flex", alignItems: "center", gap: 5 }}>
-                <span style={{ width: 8, height: 8, borderRadius: 2, background: "#10B981" }} /> Captured
+                <span style={{ width: 8, height: 8, borderRadius: 2, background: "#22C58B" }} /> Captured
               </span>
               <span style={{ display: "inline-flex", alignItems: "center", gap: 5 }}>
-                <span style={{ width: 8, height: 8, borderRadius: 2, background: "#FB7185" }} /> Leakage
+                <span style={{ width: 8, height: 8, borderRadius: 2, background: "#FDA4AF" }} /> Leakage
               </span>
             </div>
           </div>
@@ -180,10 +180,10 @@ export default function Overview() {
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={monthlyTrend} margin={{ top: 8, right: 8, left: -10, bottom: 0 }}>
                 <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.06)" vertical={false} />
-                <XAxis dataKey="label" stroke="#64748B" fontSize={11} tickLine={false} axisLine={false} />
+                <XAxis dataKey="label" stroke="#95A0B0" fontSize={12} tickLine={false} axisLine={false} />
                 <YAxis
-                  stroke="#64748B"
-                  fontSize={11}
+                  stroke="#95A0B0"
+                  fontSize={12}
                   tickLine={false}
                   axisLine={false}
                   tickFormatter={(v) => formatCurrency(v, market)}
@@ -191,18 +191,18 @@ export default function Overview() {
                 <Tooltip
                   cursor={{ fill: "rgba(255,255,255,0.03)" }}
                   contentStyle={{
-                    background: "#171A21",
-                    border: "1px solid rgba(255,255,255,0.14)",
-                    borderRadius: 10,
-                    fontSize: 12,
+                    background: "#191C22",
+                    border: "1px solid rgba(255,255,255,0.17)",
+                    borderRadius: 8,
+                    fontSize: 13,
                   }}
                   formatter={(value, name) => [
                     formatCurrency(value, market),
                     name === "actualReward" ? "Captured" : "Missed Leakage",
                   ]}
                 />
-                <Bar dataKey="actualReward" stackId="a" fill="#10B981" radius={[0, 0, 4, 4]} />
-                <Bar dataKey="missed" stackId="a" fill="#FB7185" radius={[4, 4, 0, 0]} />
+                <Bar dataKey="actualReward" stackId="a" fill="#22C58B" radius={[0, 0, 4, 4]} />
+                <Bar dataKey="missed" stackId="a" fill="#FDA4AF" radius={[4, 4, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>
           </div>
@@ -212,8 +212,8 @@ export default function Overview() {
         <div className="panel" style={{ padding: 20 }}>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 16 }}>
             <div>
-              <div style={{ fontSize: 15, fontWeight: 700 }}>Leakage by Category</div>
-              <div style={{ fontSize: 12, color: "var(--text-muted)" }}>Click any category to filter ledger</div>
+              <div style={{ fontSize: 16, fontWeight: 700 }}>Leakage by Category</div>
+              <div style={{ fontSize: 13, color: "var(--text-muted)" }}>Click any category to filter ledger</div>
             </div>
           </div>
 
@@ -233,7 +233,7 @@ export default function Overview() {
                     color: "inherit",
                   }}
                 >
-                  <div style={{ display: "flex", justifyContent: "space-between", fontSize: 12, marginBottom: 5 }}>
+                  <div style={{ display: "flex", justifyContent: "space-between", fontSize: 13, marginBottom: 5 }}>
                     <span style={{ fontWeight: 600 }}>{categoryLabel(cat.category)}</span>
                     <span className="mono" style={{ color: cat.missed > 0 ? "var(--rose)" : "var(--emerald)", fontWeight: 600 }}>
                       {cat.missed > 0 ? `−${formatCurrency(cat.missed, market)} (${cat.leakageBps} bps)` : "Optimal"}
@@ -262,18 +262,18 @@ export default function Overview() {
         <div className="panel" style={{ padding: 20, overflow: "hidden" }}>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 14 }}>
             <div>
-              <div style={{ fontSize: 15, fontWeight: 700 }}>Top Missed Opportunities</div>
-              <div style={{ fontSize: 12, color: "var(--text-muted)" }}>
+              <div style={{ fontSize: 16, fontWeight: 700 }}>Top Missed Opportunities</div>
+              <div style={{ fontSize: 13, color: "var(--text-muted)" }}>
                 Click any row to inspect exact deterministic calculation trace
               </div>
             </div>
-            <button className="btn-secondary" style={{ fontSize: 12, padding: "6px 11px" }} onClick={() => navigate("/credit/ledger?filter=missed")}>
+            <button className="btn-secondary" style={{ fontSize: 13, padding: "6px 12px" }} onClick={() => navigate("/credit/ledger?filter=missed")}>
               View All <ArrowUpRight size={13} />
             </button>
           </div>
 
           <div style={{ overflowX: "auto" }}>
-            <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 13 }}>
+            <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 14 }}>
               <thead>
                 <tr style={{ borderBottom: "1px solid var(--border)", textAlign: "left" }}>
                   <th className="eyebrow" style={{ padding: "8px 8px 10px 0" }}>Merchant</th>
@@ -293,7 +293,7 @@ export default function Overview() {
                   >
                     <td style={{ padding: "11px 8px 11px 0" }}>
                       <div style={{ fontWeight: 600 }}>{t.merchant}</div>
-                      <div className="mono" style={{ fontSize: 11, color: "var(--text-muted)" }}>
+                      <div className="mono" style={{ fontSize: 12, color: "var(--text-muted)" }}>
                         {t.date}
                       </div>
                     </td>
@@ -320,8 +320,8 @@ export default function Overview() {
         <div className="panel" style={{ padding: 20, display: "flex", flexDirection: "column", gap: 14 }}>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
             <div>
-              <div style={{ fontSize: 15, fontWeight: 700 }}>Caps &amp; Fee-Waiver Watchlist</div>
-              <div style={{ fontSize: 12, color: "var(--text-muted)" }}>
+              <div style={{ fontSize: 16, fontWeight: 700 }}>Caps &amp; Fee-Waiver Watchlist</div>
+              <div style={{ fontSize: 13, color: "var(--text-muted)" }}>
                 Cycle: {summary.latestMonthLabel}
               </div>
             </div>
@@ -331,7 +331,7 @@ export default function Overview() {
           {activeCaps.map((c) => (
             <div key={`${c.cardName}-${c.capId}`} className="panel-raised" style={{ padding: 13 }}>
               <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 6 }}>
-                <span style={{ fontSize: 13, fontWeight: 600 }}>{c.cardName}</span>
+                <span style={{ fontSize: 14, fontWeight: 600 }}>{c.cardName}</span>
                 <span
                   className={`pill mono ${
                     c.status === "EXHAUSTED"
@@ -344,7 +344,7 @@ export default function Overview() {
                   {c.utilizationPct}%
                 </span>
               </div>
-              <div style={{ fontSize: 11, color: "var(--text-secondary)", marginBottom: 8 }}>{c.label}</div>
+              <div style={{ fontSize: 13, color: "var(--text-secondary)", marginBottom: 8 }}>{c.label}</div>
               <div style={{ height: 6, borderRadius: 99, background: "rgba(255,255,255,0.08)", overflow: "hidden" }}>
                 <div
                   style={{
@@ -359,7 +359,7 @@ export default function Overview() {
                   }}
                 />
               </div>
-              <div className="mono" style={{ fontSize: 11, color: "var(--text-muted)", marginTop: 6 }}>
+              <div className="mono" style={{ fontSize: 12, color: "var(--text-muted)", marginTop: 6 }}>
                 {formatCurrency(c.used, market)} used of {formatCurrency(c.limit, market)} cap
               </div>
             </div>
@@ -368,10 +368,10 @@ export default function Overview() {
           {activeMilestones.map((m) => (
             <div key={m.cardId} className="panel-raised" style={{ padding: 13 }}>
               <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 5 }}>
-                <span style={{ fontSize: 13, fontWeight: 600 }}>{m.name}</span>
+                <span style={{ fontSize: 14, fontWeight: 600 }}>{m.name}</span>
                 <span className="pill pill-sky mono">{m.milestone.progressPct}%</span>
               </div>
-              <div style={{ fontSize: 11, color: "var(--text-secondary)", marginBottom: 8 }}>
+              <div style={{ fontSize: 13, color: "var(--text-secondary)", marginBottom: 8 }}>
                 {m.milestone.label} (worth {formatCurrency(m.milestone.bonusValue, market)})
               </div>
               <div style={{ height: 6, borderRadius: 99, background: "rgba(255,255,255,0.08)", overflow: "hidden" }}>
@@ -383,7 +383,7 @@ export default function Overview() {
                   }}
                 />
               </div>
-              <div className="mono" style={{ fontSize: 11, color: "var(--text-muted)", marginTop: 6 }}>
+              <div className="mono" style={{ fontSize: 12, color: "var(--text-muted)", marginTop: 6 }}>
                 Pace: {formatCurrency(m.milestone.annualizedSpend, market)} / {formatCurrency(m.milestone.targetAnnualSpend, market)}
               </div>
             </div>

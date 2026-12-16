@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { ArrowRight, CheckCircle2, PlusCircle, Sparkles, Zap } from "lucide-react";
+import { ArrowRight, CheckCircle2, PlusCircle, Zap } from "lucide-react";
 import CardVisual from "../components/CardVisual";
 import { useApp } from "../context/AppContext";
 import { CATEGORY_KEYS, categoryLabel, formatBps, formatCurrency } from "../utils/format";
@@ -95,13 +95,13 @@ export default function Router() {
   return (
     <div className="page-shell" style={{ maxWidth: 1040 }}>
       <div style={{ marginBottom: 22 }}>
-        <div className="eyebrow" style={{ color: "var(--emerald)", marginBottom: 6 }}>
-          REAL-TIME DETERMINISTIC SPEND ROUTER · CYCLE {billingMonth}
+        <div className="eyebrow" style={{ color: "var(--emerald)", marginBottom: 4 }}>
+          SPEND ROUTER · CYCLE {billingMonth}
         </div>
-        <h1 style={{ fontSize: 30, fontWeight: 700, letterSpacing: "-0.02em", marginBottom: 6 }}>
+        <h1 className="display-title" style={{ fontSize: 32, lineHeight: 1.12, marginBottom: 8 }}>
           Route Every Purchase at Checkout
         </h1>
-        <p style={{ fontSize: 13, color: "var(--text-secondary)", maxWidth: 680 }}>
+        <p style={{ fontSize: 15, color: "var(--text-secondary)", maxWidth: 680 }}>
           Evaluates merchant overrides, category exclusions, and remaining monthly bonus cap headroom in{" "}
           <span className="mono">{billingMonth}</span> before recommending a card.
         </p>
@@ -160,7 +160,7 @@ export default function Router() {
             key={p.label}
             type="button"
             className="btn-secondary"
-            style={{ padding: "5px 11px", fontSize: 12 }}
+            style={{ padding: "5px 11px", fontSize: 13 }}
             onClick={() => {
               setMerchant(p.merchant);
               setAmount(String(p.amount));
@@ -232,8 +232,7 @@ export default function Router() {
                   {result.best.formula}
                 </div>
 
-                <div style={{ fontSize: 13, color: "var(--text-primary)", lineHeight: 1.55, marginBottom: 14 }}>
-                  <Sparkles size={13} color="var(--emerald)" style={{ display: "inline", marginRight: 6 }} />
+                <div style={{ fontSize: 14, color: "var(--text-primary)", lineHeight: 1.6, marginBottom: 14 }}>
                   {result.reasoning}
                 </div>
 
@@ -278,12 +277,12 @@ export default function Router() {
               }}
             >
               <div>
-                <div className="eyebrow" style={{ color: "var(--sky)", marginBottom: 3 }}>
+                <div className="eyebrow" style={{ color: "var(--sky-text)", marginBottom: 4 }}>
                   UNOWNED CATALOG UPGRADE SIGNAL
                 </div>
-                <div style={{ fontSize: 13 }}>
+                <div style={{ fontSize: 14 }}>
                   <strong>{result.catalogUpgradeHint.cardName}</strong> would earn{" "}
-                  <strong className="mono" style={{ color: "var(--sky)" }}>
+                  <strong className="mono" style={{ color: "var(--sky-text)" }}>
                     {formatCurrency(result.catalogUpgradeHint.rewardAmount, market)}
                   </strong>{" "}
                   (+{formatBps(result.catalogUpgradeHint.bpsLift)} higher than your wallet).
@@ -321,7 +320,7 @@ export default function Router() {
                       <td style={{ padding: "11px 8px", color: c.isExcluded ? "var(--rose)" : "var(--text-secondary)" }}>
                         {c.matchedRule}
                       </td>
-                      <td className="mono" style={{ padding: "11px 8px", fontSize: 11, color: "var(--text-muted)" }}>
+                      <td className="mono" style={{ padding: "11px 8px", fontSize: 12, color: "var(--text-secondary)" }}>
                         {c.formula}
                       </td>
                       <td className="mono" style={{ padding: "11px 8px", textAlign: "right" }}>

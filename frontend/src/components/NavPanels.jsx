@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { AlertTriangle, RotateCcw, Search, Sparkles, TrendingUp, X } from "lucide-react";
+import { AlertTriangle, Cpu, RotateCcw, Search, TrendingUp, X } from "lucide-react";
 import { useApp } from "../context/AppContext";
 import { categoryLabel, formatBps, formatCurrency } from "../utils/format";
 
@@ -49,7 +49,7 @@ function SlidePanel({ title, subtitle, onClose, children }) {
         >
           <div>
             <div style={{ fontWeight: 700, fontSize: 16 }}>{title}</div>
-            {subtitle && <div style={{ fontSize: 12, color: "var(--text-muted)", marginTop: 2 }}>{subtitle}</div>}
+            {subtitle && <div style={{ fontSize: 13, color: "var(--text-muted)", marginTop: 2 }}>{subtitle}</div>}
           </div>
           <button onClick={onClose} className="btn-ghost" style={{ padding: 5 }}>
             <X size={16} />
@@ -133,13 +133,13 @@ export function SearchPanel({ onClose }) {
 
         <div style={{ maxHeight: 400, overflowY: "auto", padding: 10 }}>
           {!q && (
-            <div style={{ padding: 24, textAlign: "center", fontSize: 13, color: "var(--text-muted)" }}>
+            <div style={{ padding: 24, textAlign: "center", fontSize: 14, color: "var(--text-muted)" }}>
               Type a merchant (e.g. Whole Foods, Swiggy), card, or category
             </div>
           )}
 
           {q && txns.length === 0 && cats.length === 0 && matchedCards.length === 0 && (
-            <div style={{ padding: 24, textAlign: "center", fontSize: 13, color: "var(--text-muted)" }}>
+            <div style={{ padding: 24, textAlign: "center", fontSize: 14, color: "var(--text-muted)" }}>
               No results matching "{query}"
             </div>
           )}
@@ -167,17 +167,17 @@ export function SearchPanel({ onClose }) {
                   }}
                 >
                   <div>
-                    <div style={{ fontSize: 13, fontWeight: 600 }}>{t.merchant}</div>
-                    <div style={{ fontSize: 11, color: "var(--text-muted)" }}>
+                    <div style={{ fontSize: 14, fontWeight: 600 }}>{t.merchant}</div>
+                    <div style={{ fontSize: 12, color: "var(--text-muted)" }}>
                       {t.date} · {t.cardUsed}
                     </div>
                   </div>
                   <div style={{ textAlign: "right" }}>
-                    <div className="mono" style={{ fontSize: 13, fontWeight: 600 }}>
+                    <div className="mono" style={{ fontSize: 14, fontWeight: 600 }}>
                       {formatCurrency(t.amount, market)}
                     </div>
                     {!t.isOptimal && (
-                      <div className="mono" style={{ fontSize: 11, color: "var(--rose)" }}>
+                      <div className="mono" style={{ fontSize: 12, color: "var(--rose)" }}>
                         +{formatCurrency(t.missed, market)} missed
                       </div>
                     )}
@@ -208,8 +208,8 @@ export function SearchPanel({ onClose }) {
                     cursor: "pointer",
                   }}
                 >
-                  <span style={{ fontSize: 13, fontWeight: 600 }}>{categoryLabel(c.category)}</span>
-                  <span className="mono" style={{ fontSize: 12, color: "var(--rose)" }}>
+                  <span style={{ fontSize: 14, fontWeight: 600 }}>{categoryLabel(c.category)}</span>
+                  <span className="mono" style={{ fontSize: 13, color: "var(--rose)" }}>
                     {formatCurrency(c.missed, market)} missed
                   </span>
                 </div>
@@ -239,12 +239,12 @@ export function SearchPanel({ onClose }) {
                   }}
                 >
                   <div>
-                    <div style={{ fontSize: 13, fontWeight: 600 }}>{c.name}</div>
-                    <div style={{ fontSize: 11, color: "var(--text-muted)" }}>
+                    <div style={{ fontSize: 14, fontWeight: 600 }}>{c.name}</div>
+                    <div style={{ fontSize: 12, color: "var(--text-muted)" }}>
                       {c.issuer} · {c.owned !== false ? "In Wallet" : "Catalog Candidate"}
                     </div>
                   </div>
-                  <span className="mono" style={{ fontSize: 12, color: "var(--emerald)" }}>
+                  <span className="mono" style={{ fontSize: 13, color: "var(--emerald)" }}>
                     {c.annualFee === 0 ? "No Fee" : `${formatCurrency(c.annualFee, market)}/yr`}
                   </span>
                 </div>
@@ -290,8 +290,8 @@ export function NotificationsPanel({ onClose }) {
                 <TrendingUp size={15} color="var(--emerald)" style={{ flexShrink: 0, marginTop: 2 }} />
               )}
               <div>
-                <div style={{ fontSize: 13, fontWeight: 600, marginBottom: 3 }}>{a.title}</div>
-                <div style={{ fontSize: 12, color: "var(--text-secondary)", lineHeight: 1.5 }}>{a.detail}</div>
+                <div style={{ fontSize: 14, fontWeight: 600, marginBottom: 4 }}>{a.title}</div>
+                <div style={{ fontSize: 14, color: "var(--text-secondary)", lineHeight: 1.55 }}>{a.detail}</div>
               </div>
             </div>
           </div>
@@ -321,8 +321,8 @@ export function NotificationsPanel({ onClose }) {
                   }}
                 >
                   <div>
-                    <div style={{ fontSize: 13, fontWeight: 600 }}>{t.merchant}</div>
-                    <div style={{ fontSize: 11, color: "var(--text-muted)" }}>
+                    <div style={{ fontSize: 14, fontWeight: 600 }}>{t.merchant}</div>
+                    <div style={{ fontSize: 12, color: "var(--text-muted)" }}>
                       Used {t.cardUsed} → Use {t.optimalCard}
                     </div>
                   </div>
@@ -353,12 +353,12 @@ export function SettingsPanel({ onClose }) {
       <div style={{ display: "flex", flexDirection: "column", gap: 18 }}>
         <div className="panel-raised" style={{ padding: 14 }}>
           <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 6 }}>
-            <Sparkles size={15} color={aiStatus?.configured ? "var(--emerald)" : "var(--sky)"} />
-            <span style={{ fontSize: 13, fontWeight: 700 }}>
+            <Cpu size={15} color={aiStatus?.configured ? "var(--emerald)" : "var(--sky)"} />
+            <span style={{ fontSize: 14, fontWeight: 700 }}>
               {aiStatus?.configured ? `${aiStatus.displayName || "Gemini 4 Hydrogen"} Active` : "Deterministic Fallback Mode"}
             </span>
           </div>
-          <div style={{ fontSize: 12, color: "var(--text-secondary)", lineHeight: 1.55 }}>
+          <div style={{ fontSize: 14, color: "var(--text-secondary)", lineHeight: 1.55 }}>
             {aiStatus?.configured
               ? `Using ${aiStatus.displayName || aiStatus.model} for tool-calling chat, multimodal PDF/receipt ingestion, and Google Search card grounding.`
               : "Add GEMINI_API_KEY in backend/.env to enable multimodal PDF/image extraction and Google Search grounding. Deterministic math & tool agent work locally right now."}
@@ -386,8 +386,8 @@ export function SettingsPanel({ onClose }) {
         </div>
 
         <div className="panel-raised" style={{ padding: 14 }}>
-          <div style={{ fontSize: 13, fontWeight: 600, marginBottom: 4 }}>Demo State Management</div>
-          <div style={{ fontSize: 12, color: "var(--text-secondary)", marginBottom: 12 }}>
+          <div style={{ fontSize: 14, fontWeight: 600, marginBottom: 4 }}>Demo State Management</div>
+          <div style={{ fontSize: 14, color: "var(--text-secondary)", marginBottom: 12, lineHeight: 1.5 }}>
             Restore {market} cards, transactions, and settings back to the clean seeded demo state.
           </div>
           <button

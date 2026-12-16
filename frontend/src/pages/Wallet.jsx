@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { ExternalLink, Globe, Plus, Sparkles, TrendingUp, AlertTriangle, Check } from "lucide-react";
+import { ExternalLink, Globe, Plus, Search, TrendingUp, AlertTriangle, Check } from "lucide-react";
 import CardVisual from "../components/CardVisual";
 import { useApp } from "../context/AppContext";
 import { categoryLabel, formatBps, formatCurrency } from "../utils/format";
@@ -86,10 +86,10 @@ export default function Wallet() {
     <div className="page-shell" style={{ display: "flex", flexDirection: "column", gap: 22 }}>
       {/* Header */}
       <div>
-        <div className="eyebrow" style={{ color: "var(--emerald)", marginBottom: 6 }}>
-          CARD PORTFOLIO &amp; WHAT-IF SIMULATOR ({market})
+        <div className="eyebrow" style={{ color: "var(--emerald)", marginBottom: 4 }}>
+          WALLET &amp; UPGRADE SIMULATOR ({market})
         </div>
-        <h1 style={{ fontSize: 28, fontWeight: 700, letterSpacing: "-0.02em" }}>
+        <h1 className="display-title" style={{ fontSize: 32, lineHeight: 1.12 }}>
           Wallet Rules, Caps &amp; Upgrade Alpha
         </h1>
       </div>
@@ -98,10 +98,10 @@ export default function Wallet() {
       <div className="panel" style={{ padding: 20 }}>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 10, marginBottom: 12 }}>
           <div>
-            <div style={{ fontSize: 15, fontWeight: 700, display: "flex", alignItems: "center", gap: 8 }}>
-              <Globe size={16} color="var(--sky)" /> Live Card Rule Discovery (Gemini + Google Search)
+            <div style={{ fontSize: 16, fontWeight: 700, display: "flex", alignItems: "center", gap: 8 }}>
+              <Globe size={16} color="var(--sky)" /> Live Card Rule Discovery
             </div>
-            <div style={{ fontSize: 12, color: "var(--text-secondary)" }}>
+            <div style={{ fontSize: 14, color: "var(--text-secondary)", marginTop: 2 }}>
               Type any real credit card (e.g. {market === "IN" ? '"HDFC Infinia Metal", "HSBC Live+"' : '"Chase Freedom Unlimited", "Wells Fargo Active Cash"'}) to fetch live terms and generate structured rules.
             </div>
           </div>
@@ -116,13 +116,13 @@ export default function Wallet() {
             onChange={(e) => setDiscoverQuery(e.target.value)}
           />
           <button type="submit" className="btn-primary" disabled={discoverLoading}>
-            <Sparkles size={14} />
+            <Search size={14} />
             {discoverLoading ? "Researching Web…" : "Fetch & Structure Rules"}
           </button>
         </form>
 
         {discoverError && (
-          <div style={{ marginTop: 12, padding: "10px 12px", borderRadius: 8, background: "var(--rose-dim)", color: "var(--rose)", fontSize: 12 }}>
+          <div style={{ marginTop: 12, padding: "10px 12px", borderRadius: 8, background: "var(--rose-dim)", color: "var(--rose)", fontSize: 14 }}>
             {discoverError}
           </div>
         )}
@@ -135,7 +135,7 @@ export default function Wallet() {
                   GROUNDED EXTRACTION ({discoverResult.model})
                 </div>
                 <div style={{ fontSize: 17, fontWeight: 700 }}>{discoverResult.card.name}</div>
-                <div className="mono" style={{ fontSize: 12, color: "var(--text-secondary)", marginTop: 2 }}>
+                <div className="mono" style={{ fontSize: 13, color: "var(--text-secondary)", marginTop: 2 }}>
                   {discoverResult.card.issuer} · {discoverResult.card.network} · Fee{" "}
                   {formatCurrency(discoverResult.card.annualFee, market)}/yr · Base {discoverResult.card.baseRate}%
                 </div>
@@ -145,7 +145,7 @@ export default function Wallet() {
               </button>
             </div>
 
-            <div style={{ fontSize: 12, color: "var(--text-secondary)", marginTop: 10, lineHeight: 1.55 }}>
+            <div style={{ fontSize: 14, color: "var(--text-secondary)", marginTop: 10, lineHeight: 1.6 }}>
               {discoverResult.card.notes}
             </div>
 
@@ -166,9 +166,9 @@ export default function Wallet() {
                     target="_blank"
                     rel="noreferrer"
                     className="pill"
-                    style={{ textDecoration: "none", color: "var(--sky)" }}
+                    style={{ textDecoration: "none", color: "var(--sky-text)" }}
                   >
-                    <ExternalLink size={11} /> {s.title}
+                    <ExternalLink size={12} /> {s.title}
                   </a>
                 ))}
               </div>
@@ -181,16 +181,16 @@ export default function Wallet() {
       <div className="panel" style={{ padding: 20 }}>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 10, marginBottom: 16 }}>
           <div>
-            <div style={{ fontSize: 15, fontWeight: 700, display: "flex", alignItems: "center", gap: 8 }}>
+            <div style={{ fontSize: 16, fontWeight: 700, display: "flex", alignItems: "center", gap: 8 }}>
               <TrendingUp size={16} color="var(--emerald)" /> Deterministic Wallet What-If Simulator
             </div>
-            <div style={{ fontSize: 12, color: "var(--text-secondary)" }}>
+            <div style={{ fontSize: 14, color: "var(--text-secondary)", marginTop: 2 }}>
               Replays your full transaction history against unowned catalog cards to compute net annual gain after annual fees.
             </div>
           </div>
 
           {optReport && (
-            <div className="mono" style={{ fontSize: 12, color: "var(--text-secondary)" }}>
+            <div className="mono" style={{ fontSize: 13, color: "var(--text-secondary)" }}>
               Current Net Annual Value:{" "}
               <strong style={{ color: "var(--emerald)" }}>
                 {formatCurrency(optReport.baseline.netAnnualValue, market)}/yr
@@ -201,23 +201,23 @@ export default function Wallet() {
         </div>
 
         {optLoading && !optReport ? (
-          <div style={{ fontSize: 13, color: "var(--text-muted)" }}>Simulating portfolio upgrades…</div>
+          <div style={{ fontSize: 14, color: "var(--text-muted)" }}>Simulating portfolio upgrades…</div>
         ) : (
           <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))", gap: 14 }}>
             {(optReport?.recommendations || []).map((rec) => (
               <div key={rec.cardId} className="panel-raised" style={{ padding: 16, display: "flex", flexDirection: "column", justifyContent: "space-between", gap: 12 }}>
                 <div>
                   <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 6 }}>
-                    <span style={{ fontSize: 15, fontWeight: 700 }}>{rec.name}</span>
+                    <span style={{ fontSize: 16, fontWeight: 700 }}>{rec.name}</span>
                     <span className={`pill mono ${rec.netAnnualGain > 0 ? "pill-emerald" : "pill-rose"}`}>
                       {rec.netAnnualGain >= 0 ? "+" : ""}
                       {formatCurrency(rec.netAnnualGain, market)}/yr net
                     </span>
                   </div>
-                  <div className="mono" style={{ fontSize: 11, color: "var(--text-muted)", marginBottom: 8 }}>
+                  <div className="mono" style={{ fontSize: 12, color: "var(--text-muted)", marginBottom: 8 }}>
                     Fee: {formatCurrency(rec.annualFee, market)}/yr · Gross lift: +{formatCurrency(rec.grossAnnualLift, market)} · +{rec.bpsLift} bps
                   </div>
-                  <div style={{ fontSize: 12, color: "var(--text-secondary)", lineHeight: 1.5 }}>{rec.notes}</div>
+                  <div style={{ fontSize: 14, color: "var(--text-secondary)", lineHeight: 1.55 }}>{rec.notes}</div>
                 </div>
 
                 <button
@@ -237,16 +237,16 @@ export default function Wallet() {
             style={{
               marginTop: 14,
               padding: "12px 14px",
-              borderRadius: 10,
+              borderRadius: 8,
               background: "var(--amber-dim)",
-              border: "1px solid rgba(245,158,11,0.28)",
+              border: "1px solid var(--amber-border)",
               display: "flex",
               gap: 10,
               alignItems: "flex-start",
-              fontSize: 12,
+              fontSize: 14,
             }}
           >
-            <AlertTriangle size={16} color="var(--amber)" style={{ flexShrink: 0, marginTop: 2 }} />
+            <AlertTriangle size={16} color="var(--amber)" style={{ flexShrink: 0, marginTop: 3 }} />
             <div>
               <strong>Fee-Drag Signal:</strong>{" "}
               {optReport.downgradeCandidates
@@ -262,7 +262,7 @@ export default function Wallet() {
 
       {/* Owned Cards Grid */}
       <div>
-        <div style={{ fontSize: 16, fontWeight: 700, marginBottom: 12 }}>
+        <div style={{ fontSize: 17, fontWeight: 700, marginBottom: 12 }}>
           Active Wallet ({ownedCards.length} cards)
         </div>
         <div className="grid-2">
@@ -271,24 +271,24 @@ export default function Wallet() {
             const bestCategoryRates = Object.entries(card.categoryRates || {}).sort((a, b) => b[1] - a[1]);
             return (
               <div key={card.id} className="panel" style={{ padding: 18, display: "flex", flexDirection: "column", gap: 12 }}>
-                <div style={{ display: "flex", gap: 14, alignItems: "center" }}>
+                <div style={{ display: "flex", gap: 14, alignItems: "center", flexWrap: "wrap" }}>
                   <CardVisual name={card.name} network={card.network} issuer={card.issuer} compact />
-                  <div style={{ flex: 1 }}>
+                  <div style={{ flex: 1, minWidth: 200 }}>
                     <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8 }}>
                       <div style={{ fontSize: 16, fontWeight: 700 }}>{card.name}</div>
                       <button
                         className="btn-ghost"
-                        style={{ fontSize: 11, border: "1px solid var(--border)" }}
+                        style={{ fontSize: 12, border: "1px solid var(--border)" }}
                         onClick={() => toggleOwned(card, false)}
                       >
                         <Check size={12} /> Owned
                       </button>
                     </div>
-                    <div className="mono" style={{ fontSize: 11, color: "var(--text-muted)", marginTop: 2 }}>
+                    <div className="mono" style={{ fontSize: 12, color: "var(--text-muted)", marginTop: 3 }}>
                       {card.issuer} · Fee {card.annualFee === 0 ? "Free" : formatCurrency(card.annualFee, market) + "/yr"} · Base {card.baseRate}%
                     </div>
                     {util && (
-                      <div className="mono" style={{ fontSize: 12, color: "var(--emerald)", marginTop: 6 }}>
+                      <div className="mono" style={{ fontSize: 13, color: "var(--emerald)", marginTop: 6 }}>
                         {formatCurrency(util.spend, market)} spend · {formatCurrency(util.rewards, market)} earned ({formatBps(util.effectiveBps)})
                       </div>
                     )}
@@ -314,7 +314,7 @@ export default function Wallet() {
                 </div>
 
                 {util?.caps?.map((cap) => (
-                  <div key={cap.capId} style={{ fontSize: 11 }}>
+                  <div key={cap.capId} style={{ fontSize: 12 }}>
                     <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 4 }}>
                       <span style={{ color: "var(--text-secondary)" }}>{cap.label}</span>
                       <span className="mono">
@@ -334,7 +334,7 @@ export default function Wallet() {
                   </div>
                 ))}
 
-                <div style={{ fontSize: 12, color: "var(--text-muted)", lineHeight: 1.5 }}>{card.notes}</div>
+                <div style={{ fontSize: 14, color: "var(--text-secondary)", lineHeight: 1.55 }}>{card.notes}</div>
               </div>
             );
           })}

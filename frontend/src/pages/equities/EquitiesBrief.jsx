@@ -64,7 +64,7 @@ function ResultsCard({ numbers }) {
   if (!numbers) return null;
   if (numbers.status !== "ok") {
     return (
-      <div className="panel-raised" style={{ padding: "9px 12px", marginTop: 8, fontSize: 12, color: "var(--text-secondary)" }}>
+      <div className="panel-raised" style={{ padding: "10px 12px", marginTop: 8, fontSize: 13, color: "var(--text-secondary)" }}>
         Results for <strong>{numbers.expected_period}</strong> are not in the standardised table yet
         {numbers.have_period ? ` (latest cached: ${numbers.have_period})` : ""}. Open filing for raw figures.
       </div>
@@ -73,12 +73,12 @@ function ResultsCard({ numbers }) {
   const h = numbers.headline;
   return (
     <div style={{ marginTop: 10 }}>
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(110px, 1fr))", gap: 8 }}>
+      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(125px, 1fr))", gap: 8 }}>
         {h.lines.map((l) => (
-          <div key={l.label} className="panel-raised" style={{ padding: "9px 10px" }}>
-            <div className="eyebrow" style={{ fontSize: 10 }}>{l.label}</div>
-            <div className="mono" style={{ fontSize: 15, fontWeight: 700, marginTop: 2 }}>{inr(l.value)}</div>
-            <div className="mono" style={{ fontSize: 10, color: "var(--text-muted)", marginTop: 2 }}>
+          <div key={l.label} className="panel-raised" style={{ padding: "9px 11px" }}>
+            <div className="eyebrow">{l.label}</div>
+            <div className="mono" style={{ fontSize: 16, fontWeight: 700, marginTop: 2 }}>{inr(l.value)}</div>
+            <div className="mono" style={{ fontSize: 12, color: "var(--text-muted)", marginTop: 2 }}>
               <span style={{ color: l.qoq_pct >= 0 ? "var(--emerald)" : "var(--rose)" }}>
                 {l.qoq_pct != null ? `${l.qoq_pct >= 0 ? "+" : ""}${l.qoq_pct}%` : "n/a"}
               </span>{" "}
@@ -91,7 +91,7 @@ function ResultsCard({ numbers }) {
           </div>
         ))}
       </div>
-      <div style={{ fontSize: 11, color: "var(--text-muted)", marginTop: 5 }}>
+      <div style={{ fontSize: 12, color: "var(--text-muted)", marginTop: 6 }}>
         {h.period}, Rs crore{h.consolidated ? ", consolidated" : ""}. Standardised table, not parsed from filing.
       </div>
     </div>
@@ -191,10 +191,10 @@ export default function EquitiesBrief() {
       {/* Header */}
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-end", flexWrap: "wrap", gap: 12 }}>
         <div>
-          <div className="eyebrow" style={{ color: "var(--sky)", marginBottom: 6 }}>
-            EQUITY SURVEILLANCE BRIEF · SESSION {brief.price_session} · AS OF {formatDay(brief.generated_at)}, {formatTime(brief.generated_at)} IST
+          <div className="eyebrow" style={{ color: "var(--sky-text)", marginBottom: 4 }}>
+            EQUITY SURVEILLANCE · SESSION {brief.price_session} · AS OF {formatDay(brief.generated_at)}, {formatTime(brief.generated_at)} IST
           </div>
-          <h1 style={{ fontSize: "clamp(22px, 3vw, 29px)", fontWeight: 700, letterSpacing: "-0.02em", lineHeight: 1.15 }}>
+          <h1 className="display-title" style={{ fontSize: "clamp(24px, 3.2vw, 34px)", lineHeight: 1.15 }}>
             {totalFilings} filing{totalFilings === 1 ? "" : "s"} in the last{" "}
             {WINDOWS.find((w) => w.hours === hours)?.label}.{" "}
             <span style={{ color: attentionCount ? "var(--amber)" : "var(--emerald)" }}>
@@ -202,7 +202,7 @@ export default function EquitiesBrief() {
             </span>
           </h1>
           {refreshNote && (
-            <div className="mono" style={{ fontSize: 11, color: "var(--emerald)", marginTop: 4 }}>
+            <div className="mono" style={{ fontSize: 12, color: "var(--emerald)", marginTop: 4 }}>
               {refreshNote}
             </div>
           )}
@@ -211,7 +211,7 @@ export default function EquitiesBrief() {
         <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
           <button
             className="btn-secondary"
-            style={{ padding: "6px 12px", fontSize: 12 }}
+            style={{ padding: "6px 12px", fontSize: 13 }}
             onClick={handleRefreshLive}
             disabled={refreshing}
           >
@@ -223,7 +223,7 @@ export default function EquitiesBrief() {
             style={{
               display: "inline-flex",
               padding: 3,
-              borderRadius: 10,
+              borderRadius: 8,
               background: "var(--surface)",
               border: "1px solid var(--border)",
               flexWrap: "wrap",
@@ -235,12 +235,12 @@ export default function EquitiesBrief() {
                 onClick={() => setHours(w.hours)}
                 style={{
                   padding: "5px 11px",
-                  borderRadius: 7,
+                  borderRadius: 6,
                   border: "none",
-                  fontSize: 12,
+                  fontSize: 13,
                   fontWeight: 600,
                   background: hours === w.hours ? "var(--sky-dim)" : "transparent",
-                  color: hours === w.hours ? "var(--sky)" : "var(--text-secondary)",
+                  color: hours === w.hours ? "var(--sky-text)" : "var(--text-secondary)",
                 }}
               >
                 {w.label}
@@ -253,10 +253,10 @@ export default function EquitiesBrief() {
       {/* 20-Stock Portfolio Pulse */}
       <div className="panel" style={{ padding: 16 }}>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 8, marginBottom: 12 }}>
-          <div style={{ fontSize: 14, fontWeight: 700 }}>
+          <div style={{ fontSize: 15, fontWeight: 700 }}>
             Portfolio Pulse ({pulseSorted.length} NSE Holdings · Session {brief.price_session})
           </div>
-          <div style={{ fontSize: 11, color: "var(--text-muted)" }}>
+          <div style={{ fontSize: 12, color: "var(--text-muted)" }}>
             Amber outline = volume &gt; {thresholds.vol}x median or move &gt; {thresholds.move}% · Tap any stock to research
           </div>
         </div>
@@ -274,9 +274,9 @@ export default function EquitiesBrief() {
                   justifyContent: "space-between",
                   alignItems: "center",
                   padding: "9px 11px",
-                  borderRadius: 9,
+                  borderRadius: 7,
                   background: r.triggered ? "var(--amber-dim)" : "var(--surface-raised)",
-                  border: `1px solid ${r.triggered ? "rgba(245, 158, 11, 0.5)" : "var(--border)"}`,
+                  border: `1px solid ${r.triggered ? "var(--amber-border)" : "var(--border)"}`,
                   color: "var(--text-primary)",
                   textAlign: "left",
                 }}
@@ -303,24 +303,24 @@ export default function EquitiesBrief() {
         <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
           <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
             <AlertTriangle size={15} color="var(--amber)" />
-            <span style={{ fontSize: 15, fontWeight: 700 }}>Needs Your Attention</span>
+            <span style={{ fontSize: 16, fontWeight: 700 }}>Needs Your Attention</span>
             <span className="pill pill-amber mono">{attentionCount}</span>
           </div>
 
           {movesIn.map((m) => (
-            <div key={`mv-${m.symbol}`} className="panel" style={{ padding: 16, borderColor: "rgba(245, 158, 11, 0.35)" }}>
+            <div key={`mv-${m.symbol}`} className="panel" style={{ padding: 16, borderColor: "var(--amber-border)" }}>
               <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 8, marginBottom: 6 }}>
                 <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
                   <button
                     onClick={() => navigate(`/equities/research/${encodeURIComponent(m.symbol)}`)}
                     className="pill pill-sky mono"
-                    style={{ border: "1px solid rgba(56,189,248,0.3)", cursor: "pointer", fontWeight: 700 }}
+                    style={{ border: "1px solid var(--sky-border)", cursor: "pointer", fontWeight: 700 }}
                   >
                     {m.symbol}
                   </button>
                   <span className="pill pill-amber">Unusual Session Move</span>
                 </div>
-                <span className="mono" style={{ fontSize: 11, color: "var(--text-muted)" }}>{m.date} close</span>
+                <span className="mono" style={{ fontSize: 12, color: "var(--text-muted)" }}>{m.date} close</span>
               </div>
               <div style={{ fontSize: 14, fontWeight: 600, display: "flex", alignItems: "center", gap: 6 }}>
                 {m.move_pct >= 0 ? <TrendingUp size={15} color="var(--emerald)" /> : <TrendingDown size={15} color="var(--rose)" />}
@@ -336,25 +336,25 @@ export default function EquitiesBrief() {
                   <button
                     onClick={() => navigate(`/equities/research/${encodeURIComponent(it.symbol)}`)}
                     className="pill pill-sky mono"
-                    style={{ border: "1px solid rgba(56,189,248,0.3)", cursor: "pointer", fontWeight: 700 }}
+                    style={{ border: "1px solid var(--sky-border)", cursor: "pointer", fontWeight: 700 }}
                   >
                     {it.symbol}
                   </button>
                   <span className="pill pill-rose">{CAT_LABELS[it.category] || it.category}</span>
                 </div>
-                <span className="mono" style={{ fontSize: 11, color: "var(--text-muted)" }}>
+                <span className="mono" style={{ fontSize: 12, color: "var(--text-muted)" }}>
                   {formatDay(it.ts)}, {formatTime(it.ts)} IST
                 </span>
               </div>
-              <div style={{ fontSize: 14, fontWeight: 600, marginBottom: 4 }}>{shortTitle(it.title)}</div>
-              {it.note && <div style={{ fontSize: 12, color: "var(--text-secondary)", lineHeight: 1.55 }}>{it.note}</div>}
+              <div style={{ fontSize: 15, fontWeight: 600, marginBottom: 4 }}>{shortTitle(it.title)}</div>
+              {it.note && <div style={{ fontSize: 14, color: "var(--text-secondary)", lineHeight: 1.55 }}>{it.note}</div>}
               <ResultsCard numbers={it.numbers} />
-              <div style={{ marginTop: 8, display: "flex", gap: 12, alignItems: "center" }}>
-                <a href={it.url} target="_blank" rel="noreferrer" className="pill" style={{ textDecoration: "none", color: "var(--sky)" }}>
-                  <ExternalLink size={11} /> Open Filing PDF
+              <div style={{ marginTop: 10, display: "flex", gap: 12, alignItems: "center" }}>
+                <a href={it.url} target="_blank" rel="noreferrer" className="pill" style={{ textDecoration: "none", color: "var(--sky-text)" }}>
+                  <ExternalLink size={12} /> Open Filing PDF
                 </a>
                 {it.related.length > 0 && (
-                  <span style={{ fontSize: 11, color: "var(--text-muted)" }}>+{it.related.length} more on same day</span>
+                  <span style={{ fontSize: 12, color: "var(--text-muted)" }}>+{it.related.length} more on same day</span>
                 )}
               </div>
             </div>
@@ -373,7 +373,7 @@ export default function EquitiesBrief() {
               <button
                 key={m.symbol}
                 className="btn-secondary"
-                style={{ fontSize: 12 }}
+                style={{ fontSize: 13 }}
                 onClick={() => navigate(`/equities/research/${encodeURIComponent(m.symbol)}`)}
               >
                 <span className="mono" style={{ fontWeight: 700 }}>{m.symbol}</span>
@@ -392,29 +392,29 @@ export default function EquitiesBrief() {
         <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
           <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
             <FileText size={15} color="var(--sky)" />
-            <span style={{ fontSize: 15, fontWeight: 700 }}>Worth a Look</span>
+            <span style={{ fontSize: 16, fontWeight: 700 }}>Worth a Look</span>
             <span className="pill pill-sky mono">{medium.length}</span>
           </div>
           <div className="grid-2">
             {medium.map((it) => (
-              <div key={it.url} className="panel" style={{ padding: 14 }}>
-                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 6 }}>
+              <div key={it.url} className="panel" style={{ padding: 15 }}>
+                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 8 }}>
                   <div style={{ display: "flex", gap: 6, alignItems: "center" }}>
                     <button
                       onClick={() => navigate(`/equities/research/${encodeURIComponent(it.symbol)}`)}
                       className="pill pill-sky mono"
-                      style={{ border: "1px solid rgba(56,189,248,0.3)", cursor: "pointer", fontWeight: 700 }}
+                      style={{ border: "1px solid var(--sky-border)", cursor: "pointer", fontWeight: 700 }}
                     >
                       {it.symbol}
                     </button>
                     <span className="pill">{CAT_LABELS[it.category] || it.category}</span>
                   </div>
-                  <span className="mono" style={{ fontSize: 11, color: "var(--text-muted)" }}>{formatDay(it.ts)}</span>
+                  <span className="mono" style={{ fontSize: 12, color: "var(--text-muted)" }}>{formatDay(it.ts)}</span>
                 </div>
-                <div style={{ fontSize: 13, fontWeight: 600, marginBottom: 4 }}>{shortTitle(it.title)}</div>
-                {it.note && <div style={{ fontSize: 12, color: "var(--text-secondary)", marginBottom: 6 }}>{it.note}</div>}
-                <a href={it.url} target="_blank" rel="noreferrer" className="pill" style={{ textDecoration: "none", color: "var(--sky)" }}>
-                  <ExternalLink size={11} /> Filing
+                <div style={{ fontSize: 14, fontWeight: 600, marginBottom: 4 }}>{shortTitle(it.title)}</div>
+                {it.note && <div style={{ fontSize: 14, color: "var(--text-secondary)", marginBottom: 8, lineHeight: 1.5 }}>{it.note}</div>}
+                <a href={it.url} target="_blank" rel="noreferrer" className="pill" style={{ textDecoration: "none", color: "var(--sky-text)" }}>
+                  <ExternalLink size={12} /> Filing
                 </a>
               </div>
             ))}
@@ -428,7 +428,7 @@ export default function EquitiesBrief() {
           <button
             onClick={() => setRoutineOpen((v) => !v)}
             className="btn-ghost"
-            style={{ width: "100%", justifyContent: "space-between", padding: "4px 6px", fontSize: 13 }}
+            style={{ width: "100%", justifyContent: "space-between", padding: "4px 6px", fontSize: 14 }}
           >
             <span>{routine.length} routine filing{routine.length > 1 ? "s" : ""}, collapsed</span>
             <ChevronDown size={15} style={{ transform: routineOpen ? "rotate(180deg)" : "none" }} />
@@ -436,13 +436,13 @@ export default function EquitiesBrief() {
           {routineOpen && (
             <div style={{ marginTop: 10, display: "flex", flexDirection: "column", gap: 6 }}>
               {routine.map((r) => (
-                <div key={r.url} style={{ display: "flex", justifyContent: "space-between", gap: 10, fontSize: 12, padding: "6px 8px", borderBottom: "1px solid var(--border)" }}>
+                <div key={r.url} style={{ display: "flex", justifyContent: "space-between", gap: 10, fontSize: 13, padding: "6px 8px", borderBottom: "1px solid var(--border)" }}>
                   <div>
                     <strong className="mono">{r.symbol}</strong>{" "}
                     <span style={{ color: "var(--text-muted)" }}>({CAT_LABELS[r.category] || r.category})</span>:{" "}
                     <span style={{ color: "var(--text-secondary)" }}>{shortTitle(r.title)}</span>
                   </div>
-                  <a href={r.url} target="_blank" rel="noreferrer" style={{ color: "var(--sky)", flexShrink: 0 }}>
+                  <a href={r.url} target="_blank" rel="noreferrer" style={{ color: "var(--sky-text)", flexShrink: 0 }}>
                     PDF
                   </a>
                 </div>
@@ -452,7 +452,7 @@ export default function EquitiesBrief() {
         </div>
       )}
 
-      <div style={{ fontSize: 12, color: "var(--text-muted)" }}>
+      <div style={{ fontSize: 13, color: "var(--text-muted)" }}>
         Coverage: {brief.coverage.statement} Holding {brief.coverage.items} filings across {brief.coverage.companies} companies.
       </div>
     </div>

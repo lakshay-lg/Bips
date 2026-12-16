@@ -42,7 +42,7 @@ export default function MobileTabBar() {
     ? EQUITIES_TABS
     : LAUNCHER_TABS;
 
-  const activeColor = pathname.startsWith("/equities") ? "var(--sky)" : "var(--emerald)";
+  const activeColor = pathname.startsWith("/equities") ? "var(--sky-text)" : "var(--emerald)";
 
   return (
     <nav className="mobile-bottom-nav" aria-label="Mobile navigation">
@@ -58,15 +58,16 @@ export default function MobileTabBar() {
             justifyContent: "center",
             gap: 3,
             textDecoration: "none",
-            fontSize: 10,
+            fontSize: 12,
             fontWeight: isActive ? 700 : 500,
-            color: isActive ? activeColor : "var(--text-muted)",
-            padding: "4px 8px",
-            minWidth: 56,
+            color: isActive ? activeColor : "var(--text-secondary)",
+            padding: "4px 4px",
+            flex: 1,
+            minWidth: 0,
           })}
         >
           <Icon size={17} />
-          <span>{label}</span>
+          <span style={{ whiteSpace: "nowrap" }}>{label}</span>
         </NavLink>
       ))}
     </nav>

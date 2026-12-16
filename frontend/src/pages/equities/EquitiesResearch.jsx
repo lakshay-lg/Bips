@@ -11,7 +11,7 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
-import { ExternalLink, FileCheck2, Search, Sparkles } from "lucide-react";
+import { ExternalLink, FileCheck2, Search } from "lucide-react";
 
 const METRIC_LABELS = {
   revenue: "Revenue",
@@ -137,10 +137,10 @@ export default function EquitiesResearch() {
   return (
     <div className="page-shell" style={{ display: "flex", flexDirection: "column", gap: 18 }}>
       <div>
-        <div className="eyebrow" style={{ color: "var(--sky)", marginBottom: 6 }}>
+        <div className="eyebrow" style={{ color: "var(--sky-text)", marginBottom: 4 }}>
           NSE EQUITY RESEARCH · {symbolData?.symbols?.length || 2635} SYMBOLS
         </div>
-        <h1 style={{ fontSize: "clamp(22px, 3vw, 28px)", fontWeight: 700, letterSpacing: "-0.02em", marginBottom: 8 }}>
+        <h1 className="display-title" style={{ fontSize: "clamp(24px, 3vw, 32px)", lineHeight: 1.15, marginBottom: 10 }}>
           Fundamentals, Filings &amp; Promise Ledger
         </h1>
 
@@ -159,7 +159,7 @@ export default function EquitiesResearch() {
             <button
               key={sym}
               className={`btn-secondary mono ${routeSymbol?.toUpperCase() === sym ? "pill-sky" : ""}`}
-              style={{ padding: "7px 11px", fontSize: 12 }}
+              style={{ padding: "7px 12px", fontSize: 13 }}
               onClick={() => navigate(`/equities/research/${encodeURIComponent(sym)}`)}
             >
               {sym}
@@ -190,13 +190,13 @@ export default function EquitiesResearch() {
                 }}
               >
                 <div style={{ overflow: "hidden" }}>
-                  <div className="mono" style={{ fontSize: 13, fontWeight: 700, color: "var(--sky)" }}>{sym}</div>
-                  <div style={{ fontSize: 11, color: "var(--text-muted)", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
+                  <div className="mono" style={{ fontSize: 14, fontWeight: 700, color: "var(--sky-text)" }}>{sym}</div>
+                  <div style={{ fontSize: 12, color: "var(--text-muted)", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
                     {name}
                   </div>
                 </div>
                 {(sym === "INFY" || sym === "KAYNES") && (
-                  <span className="pill pill-emerald" style={{ fontSize: 10, flexShrink: 0 }}>Ledger</span>
+                  <span className="pill pill-emerald" style={{ flexShrink: 0 }}>Ledger</span>
                 )}
               </button>
             ))}
@@ -221,23 +221,23 @@ export default function EquitiesResearch() {
         <div className="panel" style={{ padding: 22 }}>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 8, marginBottom: 10 }}>
             <div>
-              <div className="eyebrow" style={{ color: "var(--sky)" }}>LIVE GOOGLE SEARCH RESEARCH · NSE:{research.symbol}</div>
-              <h2 style={{ fontSize: 22, fontWeight: 700 }}>{research.name}</h2>
+              <div className="eyebrow" style={{ color: "var(--sky-text)" }}>LIVE GOOGLE SEARCH RESEARCH · NSE:{research.symbol}</div>
+              <h2 className="display-title" style={{ fontSize: 26 }}>{research.name}</h2>
             </div>
             <span className="pill pill-sky">
-              <Sparkles size={11} /> {research.modelDisplayName || "Gemini 4 Hydrogen"}
+              {research.modelDisplayName || "Gemini 4 Hydrogen"}
             </span>
           </div>
 
-          <div style={{ fontSize: 13, color: "var(--text-secondary)", lineHeight: 1.65 }}>
+          <div style={{ fontSize: 14, color: "var(--text-secondary)", lineHeight: 1.65 }}>
             {research.liveResearch ? renderMd(research.liveResearch) : research.message}
           </div>
 
           {research.sources?.length > 0 && (
             <div style={{ marginTop: 14, display: "flex", gap: 8, flexWrap: "wrap" }}>
               {research.sources.map((s, idx) => (
-                <a key={idx} href={s.uri} target="_blank" rel="noreferrer" className="pill" style={{ textDecoration: "none", color: "var(--sky)" }}>
-                  <ExternalLink size={11} /> {s.title}
+                <a key={idx} href={s.uri} target="_blank" rel="noreferrer" className="pill" style={{ textDecoration: "none", color: "var(--sky-text)" }}>
+                  <ExternalLink size={12} /> {s.title}
                 </a>
               ))}
             </div>
@@ -252,16 +252,16 @@ export default function EquitiesResearch() {
           <div className="panel" style={{ padding: 20 }}>
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", flexWrap: "wrap", gap: 14 }}>
               <div>
-                <div className="eyebrow" style={{ color: "var(--sky)", marginBottom: 4 }}>NSE:{research.symbol}</div>
-                <h2 style={{ fontSize: 24, fontWeight: 700 }}>{research.name}</h2>
-                <div className="mono" style={{ fontSize: 12, color: "var(--text-secondary)", marginTop: 4 }}>
+                <div className="eyebrow" style={{ color: "var(--sky-text)", marginBottom: 4 }}>NSE:{research.symbol}</div>
+                <h2 className="display-title" style={{ fontSize: 26 }}>{research.name}</h2>
+                <div className="mono" style={{ fontSize: 13, color: "var(--text-secondary)", marginTop: 4 }}>
                   MCap Rs {inr(research.top_ratios?.["Market Cap"])} cr · P/E {research.top_ratios?.["Stock P/E"] ?? "n/a"} · ROCE{" "}
                   {research.top_ratios?.ROCE ?? "n/a"}% · Price Rs {inr(research.top_ratios?.["Current Price"])}
                 </div>
               </div>
 
               <button className="btn-primary" onClick={() => runMemo("")} disabled={memoLoading}>
-                <Sparkles size={14} /> {memoLoading ? "Synthesizing…" : "Generate Gemini IC Brief"}
+                <FileCheck2 size={15} /> {memoLoading ? "Synthesizing…" : "Generate Gemini IC Brief"}
               </button>
             </div>
 
@@ -270,13 +270,13 @@ export default function EquitiesResearch() {
                 <ResponsiveContainer width="100%" height="100%">
                   <LineChart data={prices}>
                     <Tooltip
-                      contentStyle={{ background: "#171A21", border: "1px solid rgba(255,255,255,0.14)", borderRadius: 8, fontSize: 12 }}
+                      contentStyle={{ background: "#191C22", border: "1px solid rgba(255,255,255,0.17)", borderRadius: 8, fontSize: 13 }}
                       formatter={(v) => [`Rs ${inr(v)}`, "Close"]}
                     />
                     <Line
                       type="monotone"
                       dataKey="close"
-                      stroke={prices[prices.length - 1].close >= prices[0].close ? "#10B981" : "#FB7185"}
+                      stroke={prices[prices.length - 1].close >= prices[0].close ? "#22C58B" : "#FDA4AF"}
                       strokeWidth={2}
                       dot={false}
                     />
@@ -290,16 +290,16 @@ export default function EquitiesResearch() {
           {(memo || memoLoading) && (
             <div className="panel" style={{ padding: 18, borderColor: "var(--emerald-border)" }}>
               <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 8, marginBottom: 10 }}>
-                <div style={{ fontSize: 15, fontWeight: 700, display: "flex", alignItems: "center", gap: 7 }}>
-                  <Sparkles size={15} color="var(--emerald)" /> Grounded Investment Committee Brief
+                <div style={{ fontSize: 16, fontWeight: 700, display: "flex", alignItems: "center", gap: 7 }}>
+                  <FileCheck2 size={16} color="var(--emerald)" /> Grounded Investment Committee Brief
                 </div>
                 {memo && <span className="pill pill-emerald">{memo.modelDisplayName}</span>}
               </div>
 
               {memoLoading ? (
-                <div style={{ fontSize: 13, color: "var(--text-secondary)" }}>Synthesizing deterministic tables &amp; Promise Ledger…</div>
+                <div style={{ fontSize: 14, color: "var(--text-secondary)" }}>Synthesizing deterministic tables &amp; Promise Ledger…</div>
               ) : (
-                <div style={{ fontSize: 13, lineHeight: 1.65, color: "var(--text-primary)" }}>{renderMd(memo.memo)}</div>
+                <div style={{ fontSize: 15, lineHeight: 1.65, color: "var(--text-primary)" }}>{renderMd(memo.memo)}</div>
               )}
 
               <form
@@ -337,10 +337,10 @@ export default function EquitiesResearch() {
             </div>
 
             {ledger?.status !== "ready" ? (
-              <div style={{ fontSize: 13, color: "var(--text-secondary)" }}>{ledger?.message}</div>
+              <div style={{ fontSize: 14, color: "var(--text-secondary)" }}>{ledger?.message}</div>
             ) : (
               <>
-                <div style={{ fontSize: 12, color: "var(--text-muted)", marginBottom: 14 }}>
+                <div style={{ fontSize: 14, color: "var(--text-secondary)", marginBottom: 14, lineHeight: 1.55 }}>
                   Read {ledger.calls_read.length} earnings calls ({ledger.calls_read[0]} to {ledger.calls_read[ledger.calls_read.length - 1]}). Every quote is verified word-for-word against the transcript in code
                   {ledger.dropped_unverified ? `; ${ledger.dropped_unverified} unverified quotes discarded` : ""}.
                 </div>
@@ -349,19 +349,19 @@ export default function EquitiesResearch() {
                   {ledger.rows.map((r, idx) => {
                     const last = r.guided[r.guided.length - 1];
                     return (
-                      <div key={idx} className="panel-raised" style={{ padding: 14 }}>
+                      <div key={idx} className="panel-raised" style={{ padding: 15 }}>
                         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 8, marginBottom: 10 }}>
-                          <strong>{METRIC_LABELS[r.metric] || r.metric}, {r.period}</strong>
+                          <strong style={{ fontSize: 15 }}>{METRIC_LABELS[r.metric] || r.metric}, {r.period}</strong>
                           <span className={`pill ${verdictPillClass(r.verdict)}`}>{r.verdict}</span>
                         </div>
 
                         <div className="grid-2" style={{ gap: 10, marginBottom: 10 }}>
                           <div style={{ padding: "8px 10px", borderRadius: 8, background: "var(--bg)", border: "1px solid var(--border)" }}>
-                            <div className="eyebrow" style={{ fontSize: 10 }}>Promised</div>
+                            <div className="eyebrow">Promised</div>
                             <div className="mono" style={{ fontSize: 15, fontWeight: 700, marginTop: 2 }}>{fmtRange(last)}</div>
                           </div>
                           <div style={{ padding: "8px 10px", borderRadius: 8, background: "var(--bg)", border: "1px solid var(--border)" }}>
-                            <div className="eyebrow" style={{ fontSize: 10 }}>Reported</div>
+                            <div className="eyebrow">Reported</div>
                             <div className="mono" style={{ fontSize: 15, fontWeight: 700, marginTop: 2 }}>
                               {r.reported ? fmtAmt(r.reported.value, r.reported.unit) : "n/a"}
                             </div>
@@ -369,7 +369,7 @@ export default function EquitiesResearch() {
                         </div>
 
                         {r.revisions > 0 && (
-                          <div style={{ fontSize: 12, color: "var(--amber)", marginBottom: 8 }}>
+                          <div style={{ fontSize: 13, color: "var(--amber-text)", marginBottom: 8 }}>
                             <strong>Guidance revised {r.revisions}x:</strong>{" "}
                             {r.guided.map((g) => `${g.call} (${fmtRange(g)})`).join(" → ")}
                           </div>
@@ -378,17 +378,18 @@ export default function EquitiesResearch() {
                         <blockquote
                           style={{
                             borderLeft: "2px solid var(--emerald)",
-                            paddingLeft: 10,
-                            fontSize: 12,
+                            paddingLeft: 12,
+                            fontSize: 14,
                             color: "var(--text-secondary)",
                             fontStyle: "italic",
+                            lineHeight: 1.6,
                             marginBottom: 8,
                           }}
                         >
                           "{last.quote}" — <span style={{ fontStyle: "normal", color: "var(--text-muted)" }}>{last.speaker ? `${last.speaker}, ` : ""}{last.call} call</span>
                         </blockquote>
 
-                        <div style={{ fontSize: 11, color: "var(--text-muted)" }}>
+                        <div style={{ fontSize: 13, color: "var(--text-muted)" }}>
                           {r.why} {r.reported ? `Reported basis: ${r.reported.basis}.` : ""}
                         </div>
                       </div>
@@ -402,8 +403,8 @@ export default function EquitiesResearch() {
           {/* Trajectory + Cash Quality + Balance Sheet */}
           <div className="grid-2">
             <div className="panel" style={{ padding: 18 }}>
-              <div style={{ fontSize: 15, fontWeight: 700, marginBottom: 4 }}>Multi-Year Revenue Trajectory</div>
-              <div style={{ fontSize: 12, color: "var(--text-secondary)", marginBottom: 12 }}>
+              <div style={{ fontSize: 16, fontWeight: 700, marginBottom: 4 }}>Multi-Year Revenue Trajectory</div>
+              <div style={{ fontSize: 14, color: "var(--text-secondary)", marginBottom: 12 }}>
                 3Y Revenue CAGR: <strong className="mono">{t?.revenue_cagr_3y ?? "n/a"}%</strong> · PAT CAGR:{" "}
                 <strong className="mono">{t?.pat_cagr_3y ?? "n/a"}%</strong>
               </div>
@@ -411,10 +412,10 @@ export default function EquitiesResearch() {
                 <ResponsiveContainer width="100%" height="100%">
                   <BarChart data={(t?.revenue || []).slice(-8)}>
                     <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.06)" vertical={false} />
-                    <XAxis dataKey="period" stroke="#64748B" fontSize={10} tickLine={false} axisLine={false} />
-                    <YAxis stroke="#64748B" fontSize={10} tickLine={false} axisLine={false} />
+                    <XAxis dataKey="period" stroke="#95A0B0" fontSize={12} tickLine={false} axisLine={false} />
+                    <YAxis stroke="#95A0B0" fontSize={12} tickLine={false} axisLine={false} />
                     <Tooltip
-                      contentStyle={{ background: "#171A21", border: "1px solid rgba(255,255,255,0.14)", borderRadius: 8, fontSize: 12 }}
+                      contentStyle={{ background: "#191C22", border: "1px solid rgba(255,255,255,0.17)", borderRadius: 8, fontSize: 13 }}
                       formatter={(v) => [`Rs ${inr(v)} cr`, "Revenue"]}
                     />
                     <Bar dataKey="value" fill="#38BDF8" radius={[4, 4, 0, 0]} />
@@ -425,8 +426,8 @@ export default function EquitiesResearch() {
 
             <div className="panel" style={{ padding: 18, display: "flex", flexDirection: "column", justifyContent: "space-between", gap: 12 }}>
               <div>
-                <div style={{ fontSize: 15, fontWeight: 700, marginBottom: 4 }}>Cash Quality &amp; Balance Sheet ({bs?.period || "Latest"})</div>
-                <div style={{ fontSize: 12, color: "var(--text-secondary)", marginBottom: 12 }}>
+                <div style={{ fontSize: 16, fontWeight: 700, marginBottom: 4 }}>Cash Quality &amp; Balance Sheet ({bs?.period || "Latest"})</div>
+                <div style={{ fontSize: 14, color: "var(--text-secondary)", marginBottom: 12 }}>
                   {cq?.bank
                     ? cq.note
                     : `3Y CFO/PAT conversion: ${cq?.cfo_to_pat_3y_pct ?? "n/a"}% · 3Y Free Cash Flow: Rs ${inr(cq?.fcf_3y)} cr`}
@@ -434,15 +435,15 @@ export default function EquitiesResearch() {
 
                 <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 8 }}>
                   <div className="panel-raised" style={{ padding: 10 }}>
-                    <div className="eyebrow" style={{ fontSize: 10 }}>Borrowings</div>
+                    <div className="eyebrow">Borrowings</div>
                     <div className="mono" style={{ fontSize: 14, fontWeight: 700 }}>Rs {inr(bs?.borrowings)} cr</div>
                   </div>
                   <div className="panel-raised" style={{ padding: 10 }}>
-                    <div className="eyebrow" style={{ fontSize: 10 }}>Equity</div>
+                    <div className="eyebrow">Equity</div>
                     <div className="mono" style={{ fontSize: 14, fontWeight: 700 }}>Rs {inr(bs?.equity)} cr</div>
                   </div>
                   <div className="panel-raised" style={{ padding: 10 }}>
-                    <div className="eyebrow" style={{ fontSize: 10 }}>Debt / Equity</div>
+                    <div className="eyebrow">Debt / Equity</div>
                     <div className="mono" style={{ fontSize: 14, fontWeight: 700 }}>
                       {bs?.bank ? "n/a (Bank)" : bs?.debt_to_equity ?? "n/a"}
                     </div>
@@ -452,12 +453,12 @@ export default function EquitiesResearch() {
 
               {h && (
                 <div className="panel-raised" style={{ padding: 12 }}>
-                  <div className="eyebrow" style={{ fontSize: 10, marginBottom: 6 }}>Latest Quarter ({h.period})</div>
+                  <div className="eyebrow" style={{ marginBottom: 6 }}>Latest Quarter ({h.period})</div>
                   <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(95px, 1fr))", gap: 8 }}>
                     {h.lines.map((l) => (
                       <div key={l.label}>
-                        <div style={{ fontSize: 11, color: "var(--text-muted)" }}>{l.label}</div>
-                        <div className="mono" style={{ fontSize: 13, fontWeight: 700 }}>{inr(l.value)}</div>
+                        <div style={{ fontSize: 12, color: "var(--text-muted)" }}>{l.label}</div>
+                        <div className="mono" style={{ fontSize: 14, fontWeight: 700 }}>{inr(l.value)}</div>
                       </div>
                     ))}
                   </div>
@@ -469,16 +470,16 @@ export default function EquitiesResearch() {
           {/* Primary Documents */}
           {(research.documents?.transcripts?.length > 0 || research.documents?.annual_reports?.length > 0) && (
             <div className="panel" style={{ padding: 16 }}>
-              <div style={{ fontSize: 14, fontWeight: 700, marginBottom: 10 }}>Primary BSE Documents</div>
+              <div style={{ fontSize: 15, fontWeight: 700, marginBottom: 10 }}>Primary BSE Documents</div>
               <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
                 {research.documents.transcripts.map((d, idx) => (
-                  <a key={`t-${idx}`} href={d.transcript} target="_blank" rel="noreferrer" className="pill" style={{ textDecoration: "none", color: "var(--sky)" }}>
-                    <ExternalLink size={11} /> Transcript · {d.label}
+                  <a key={`t-${idx}`} href={d.transcript} target="_blank" rel="noreferrer" className="pill" style={{ textDecoration: "none", color: "var(--sky-text)" }}>
+                    <ExternalLink size={12} /> Transcript · {d.label}
                   </a>
                 ))}
                 {research.documents.annual_reports.map((d, idx) => (
                   <a key={`ar-${idx}`} href={d.url} target="_blank" rel="noreferrer" className="pill" style={{ textDecoration: "none" }}>
-                    <ExternalLink size={11} /> Annual Report {d.year}
+                    <ExternalLink size={12} /> Annual Report {d.year}
                   </a>
                 ))}
               </div>

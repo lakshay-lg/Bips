@@ -1,6 +1,6 @@
 import React from "react";
 import { NavLink, useLocation, useNavigate } from "react-router-dom";
-import { Bell, CreditCard, Search, Settings, Sparkles, TrendingUp, Upload } from "lucide-react";
+import { Bell, CreditCard, Search, Settings, TrendingUp, Upload } from "lucide-react";
 import { useApp } from "../context/AppContext";
 
 const CREDIT_LINKS = [
@@ -33,7 +33,7 @@ export default function TopNav({ openPanel, setOpenPanel }) {
         top: 0,
         zIndex: 150,
         height: "var(--nav-h)",
-        background: "rgba(10, 11, 14, 0.90)",
+        background: "rgba(11, 12, 14, 0.94)",
         backdropFilter: "blur(18px)",
         WebkitBackdropFilter: "blur(18px)",
         borderBottom: "1px solid var(--border)",
@@ -64,7 +64,7 @@ export default function TopNav({ openPanel, setOpenPanel }) {
         style={{
           display: "inline-flex",
           padding: 2,
-          borderRadius: 9,
+          borderRadius: 7,
           background: "var(--surface)",
           border: "1px solid var(--border-strong)",
           flexShrink: 0,
@@ -77,15 +77,15 @@ export default function TopNav({ openPanel, setOpenPanel }) {
             alignItems: "center",
             gap: 5,
             padding: "4px 10px",
-            borderRadius: 7,
+            borderRadius: 5,
             border: "none",
-            fontSize: 12,
+            fontSize: 13,
             fontWeight: 600,
             background: isCredit ? "var(--emerald-dim)" : "transparent",
             color: isCredit ? "var(--emerald)" : "var(--text-secondary)",
           }}
         >
-          <CreditCard size={12} />
+          <CreditCard size={13} />
           Credit
         </button>
         <button
@@ -95,15 +95,15 @@ export default function TopNav({ openPanel, setOpenPanel }) {
             alignItems: "center",
             gap: 5,
             padding: "4px 10px",
-            borderRadius: 7,
+            borderRadius: 5,
             border: "none",
-            fontSize: 12,
+            fontSize: 13,
             fontWeight: 600,
             background: isEquities ? "var(--sky-dim)" : "transparent",
-            color: isEquities ? "var(--sky)" : "var(--text-secondary)",
+            color: isEquities ? "var(--sky-text)" : "var(--text-secondary)",
           }}
         >
-          <TrendingUp size={12} />
+          <TrendingUp size={13} />
           Equities
         </button>
       </div>
@@ -146,10 +146,10 @@ export default function TopNav({ openPanel, setOpenPanel }) {
             gap: 8,
             background: "var(--surface)",
             border: "1px solid var(--border)",
-            borderRadius: 9,
+            borderRadius: 7,
             padding: "6px 10px",
-            color: "var(--text-muted)",
-            fontSize: 12,
+            color: "var(--text-secondary)",
+            fontSize: 13,
           }}
         >
           <Search size={13} />
@@ -158,11 +158,12 @@ export default function TopNav({ openPanel, setOpenPanel }) {
             className="mono"
             style={{
               marginLeft: "auto",
-              fontSize: 10,
-              padding: "1px 5px",
+              fontSize: 12,
+              padding: "1px 6px",
               borderRadius: 4,
               background: "var(--surface-raised)",
               border: "1px solid var(--border)",
+              color: "var(--text-secondary)",
             }}
           >
             ⌘K
@@ -173,13 +174,13 @@ export default function TopNav({ openPanel, setOpenPanel }) {
       {/* Equities quick-jump chips (desktop) */}
       {isEquities && (
         <div className="desktop-only" style={{ display: "flex", gap: 6, alignItems: "center", marginLeft: 4 }}>
-          <span className="eyebrow" style={{ fontSize: 10 }}>Ledgers:</span>
+          <span className="eyebrow" style={{ fontSize: 12 }}>Ledgers:</span>
           {["INFY", "KAYNES"].map((sym) => (
             <button
               key={sym}
               onClick={() => navigate(`/equities/research/${sym}`)}
               className="pill pill-sky mono"
-              style={{ border: "1px solid rgba(56, 189, 248, 0.28)", cursor: "pointer" }}
+              style={{ border: "1px solid var(--sky-border)", cursor: "pointer" }}
             >
               {sym}
             </button>
@@ -194,7 +195,7 @@ export default function TopNav({ openPanel, setOpenPanel }) {
             style={{
               display: "inline-flex",
               padding: 2,
-              borderRadius: 9,
+              borderRadius: 7,
               background: "var(--surface)",
               border: "1px solid var(--border)",
             }}
@@ -208,13 +209,13 @@ export default function TopNav({ openPanel, setOpenPanel }) {
                 onClick={() => setMarket(m.code)}
                 className="mono"
                 style={{
-                  padding: "4px 8px",
-                  borderRadius: 7,
+                  padding: "4px 9px",
+                  borderRadius: 5,
                   border: "none",
-                  fontSize: 11,
+                  fontSize: 12,
                   fontWeight: 600,
                   background: market === m.code ? "var(--surface-raised)" : "transparent",
-                  color: market === m.code ? "var(--emerald)" : "var(--text-muted)",
+                  color: market === m.code ? "var(--emerald)" : "var(--text-secondary)",
                 }}
               >
                 {m.label}
@@ -230,9 +231,17 @@ export default function TopNav({ openPanel, setOpenPanel }) {
               ? `Connected to ${aiStatus.displayName || aiStatus.model}`
               : "Running deterministic rules engine (add GEMINI_API_KEY for live Gemini)"
           }
-          style={{ fontSize: 11 }}
+          style={{ fontSize: 12 }}
         >
-          <Sparkles size={11} />
+          <span
+            aria-hidden="true"
+            style={{
+              width: 6,
+              height: 6,
+              borderRadius: "50%",
+              background: aiStatus?.configured ? "var(--emerald)" : "var(--sky)",
+            }}
+          />
           {aiStatus?.configured ? (aiStatus.displayName || "Gemini 4 Hydrogen") : "Local Engine"}
         </span>
 
@@ -240,7 +249,7 @@ export default function TopNav({ openPanel, setOpenPanel }) {
           <>
             <button
               className="btn-secondary desktop-only"
-              style={{ padding: "6px 11px", fontSize: 12 }}
+              style={{ padding: "6px 12px", fontSize: 13 }}
               onClick={() => setIngestOpen(true)}
             >
               <Upload size={13} />

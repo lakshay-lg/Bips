@@ -57,13 +57,13 @@ export default function EquitiesThresholds() {
   return (
     <div className="page-shell" style={{ maxWidth: 1020, display: "flex", flexDirection: "column", gap: 18 }}>
       <div>
-        <div className="eyebrow" style={{ color: "var(--sky)", marginBottom: 6 }}>
-          ANOMALY SURVEILLANCE CALIBRATION · SESSION {session}
+        <div className="eyebrow" style={{ color: "var(--sky-text)", marginBottom: 4 }}>
+          ANOMALY SURVEILLANCE · SESSION {session}
         </div>
-        <h1 style={{ fontSize: "clamp(22px, 3vw, 28px)", fontWeight: 700, letterSpacing: "-0.02em", marginBottom: 4 }}>
+        <h1 className="display-title" style={{ fontSize: "clamp(24px, 3vw, 32px)", lineHeight: 1.15, marginBottom: 6 }}>
           You Decide What Counts as Unusual
         </h1>
-        <p style={{ fontSize: 13, color: "var(--text-secondary)" }}>
+        <p style={{ fontSize: 14, color: "var(--text-secondary)" }}>
           Saved locally on your device and shared directly with the Brief view.
         </p>
       </div>
@@ -72,10 +72,10 @@ export default function EquitiesThresholds() {
       <div className="grid-2">
         <div className="panel" style={{ padding: 18 }}>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 6 }}>
-            <label htmlFor="vol-slider" style={{ fontSize: 14, fontWeight: 600 }}>Volume Multiple Threshold</label>
+            <label htmlFor="vol-slider" style={{ fontSize: 15, fontWeight: 600 }}>Volume Multiple Threshold</label>
             <span className="pill pill-sky mono">{vol.toFixed(1)}x</span>
           </div>
-          <div style={{ fontSize: 12, color: "var(--text-muted)", marginBottom: 12 }}>
+          <div style={{ fontSize: 14, color: "var(--text-muted)", marginBottom: 12 }}>
             Multiple over stock's 20-session median volume
           </div>
           <input
@@ -92,10 +92,10 @@ export default function EquitiesThresholds() {
 
         <div className="panel" style={{ padding: 18 }}>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 6 }}>
-            <label htmlFor="mv-slider" style={{ fontSize: 14, fontWeight: 600 }}>Price Move Threshold</label>
+            <label htmlFor="mv-slider" style={{ fontSize: 15, fontWeight: 600 }}>Price Move Threshold</label>
             <span className="pill pill-amber mono">{move.toFixed(1)}%</span>
           </div>
-          <div style={{ fontSize: 12, color: "var(--text-muted)", marginBottom: 12 }}>
+          <div style={{ fontSize: 14, color: "var(--text-muted)", marginBottom: 12 }}>
             Absolute single-session close-to-close move %
           </div>
           <input
@@ -115,12 +115,12 @@ export default function EquitiesThresholds() {
       <div className="panel" style={{ padding: 18, overflowX: "auto" }}>
         <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 12 }}>
           <SlidersHorizontal size={15} color="var(--sky)" />
-          <span style={{ fontSize: 15, fontWeight: 700 }}>
+          <span style={{ fontSize: 16, fontWeight: 700 }}>
             {hitCount} of {judged.length} would alert on {session}
           </span>
         </div>
 
-        <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 13 }}>
+        <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 14 }}>
           <thead>
             <tr style={{ borderBottom: "1px solid var(--border)", textAlign: "left" }}>
               <th className="eyebrow" style={{ padding: "8px 8px 10px 0" }}>Stock</th>
@@ -145,7 +145,7 @@ export default function EquitiesThresholds() {
                     background: r.triggered ? "rgba(245, 158, 11, 0.06)" : undefined,
                   }}
                 >
-                  <td className="mono" style={{ padding: "10px 8px 10px 0", fontWeight: 700, color: r.triggered ? "var(--amber)" : "var(--text-primary)" }}>
+                  <td className="mono" style={{ padding: "10px 8px 10px 0", fontWeight: 700, color: r.triggered ? "var(--amber-text)" : "var(--text-primary)" }}>
                     {r.symbol}
                   </td>
                   <td className="mono" style={{ padding: "10px 8px", color: r.move_pct >= 0 ? "var(--emerald)" : "var(--rose)" }}>

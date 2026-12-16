@@ -26,7 +26,7 @@ function TraceBlock({ label, trace, market, tone }) {
       </div>
 
       <div style={{ fontSize: 16, fontWeight: 700, marginBottom: 4 }}>{trace.cardName}</div>
-      <div style={{ fontSize: 12, color: "var(--text-secondary)", marginBottom: 12 }}>
+      <div style={{ fontSize: 14, color: "var(--text-secondary)", marginBottom: 12 }}>
         Rule matched: <span style={{ color: "var(--text-primary)", fontWeight: 500 }}>{trace.matchedRule}</span>
       </div>
 
@@ -37,7 +37,7 @@ function TraceBlock({ label, trace, market, tone }) {
           borderRadius: 8,
           background: "var(--bg)",
           border: "1px solid var(--border)",
-          fontSize: 12,
+          fontSize: 13,
           color: "var(--text-primary)",
           marginBottom: trace.capApplied ? 12 : 0,
           wordBreak: "break-word",
@@ -48,7 +48,7 @@ function TraceBlock({ label, trace, market, tone }) {
 
       {trace.capApplied && (
         <div style={{ marginTop: 10 }}>
-          <div style={{ display: "flex", justifyContent: "space-between", fontSize: 11, marginBottom: 5 }}>
+          <div style={{ display: "flex", justifyContent: "space-between", fontSize: 12, marginBottom: 5 }}>
             <span style={{ color: "var(--text-secondary)" }}>{trace.capApplied.label}</span>
             <span className="mono" style={{ color: "var(--amber)" }}>
               {formatCurrency(trace.capApplied.newSpend, market)} / {formatCurrency(trace.capApplied.capLimit, market)} (
@@ -70,7 +70,7 @@ function TraceBlock({ label, trace, market, tone }) {
             />
           </div>
           {trace.capApplied.overflowSpend > 0 && (
-            <div style={{ fontSize: 11, color: "var(--amber)", marginTop: 6 }}>
+            <div style={{ fontSize: 13, color: "var(--amber)", marginTop: 6 }}>
               Split execution: {formatCurrency(trace.capApplied.eligibleSpend, market)} at bonus rate +{" "}
               {formatCurrency(trace.capApplied.overflowSpend, market)} overflow at {trace.capApplied.fallbackRate}%.
             </div>
@@ -138,7 +138,7 @@ export default function AuditDrawer({ txn, market, onClose }) {
             </div>
             <div>
               <div style={{ fontSize: 15, fontWeight: 700 }}>Calculation Audit Lineage</div>
-              <div className="mono" style={{ fontSize: 11, color: "var(--text-muted)" }}>
+              <div className="mono" style={{ fontSize: 12, color: "var(--text-muted)" }}>
                 TXN {txn.id} · {txn.date}
               </div>
             </div>
@@ -158,7 +158,7 @@ export default function AuditDrawer({ txn, market, onClose }) {
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start" }}>
               <div>
                 <div style={{ fontSize: 18, fontWeight: 700 }}>{txn.merchant}</div>
-                <div style={{ fontSize: 12, color: "var(--text-secondary)", marginTop: 2 }}>
+                <div style={{ fontSize: 13, color: "var(--text-secondary)", marginTop: 2 }}>
                   {categoryLabel(txn.category)}
                 </div>
               </div>
@@ -186,7 +186,7 @@ export default function AuditDrawer({ txn, market, onClose }) {
                   <AlertTriangle size={13} /> Leakage: {formatCurrency(txn.missed, market)} (−{formatBps(txn.leakageBps)})
                 </span>
               )}
-              <span className="mono" style={{ fontSize: 11, color: "var(--text-muted)" }}>
+              <span className="mono" style={{ fontSize: 12, color: "var(--text-muted)" }}>
                 Cycle {txn.month}
               </span>
             </div>
@@ -211,16 +211,16 @@ export default function AuditDrawer({ txn, market, onClose }) {
           <div
             style={{
               padding: "12px 14px",
-              borderRadius: 10,
+              borderRadius: 8,
               background: "rgba(255,255,255,0.02)",
               border: "1px solid var(--border)",
-              fontSize: 12,
+              fontSize: 14,
               color: "var(--text-secondary)",
               lineHeight: 1.6,
             }}
           >
             <strong style={{ color: "var(--text-primary)" }}>Deterministic Verification:</strong> All reward math,
-            merchant partner overrides, category exclusions, and monthly cycle cap splits are computed in Node.js—never
+            merchant partner overrides, category exclusions, and monthly cycle cap splits are computed in Node.js — never
             estimated by an LLM.
           </div>
         </div>

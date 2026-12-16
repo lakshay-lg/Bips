@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
-import { AlertTriangle, Bot, ChevronDown, ExternalLink, Send, Sparkles, Terminal } from "lucide-react";
+import { AlertTriangle, Bot, ChevronDown, ExternalLink, Send, Terminal } from "lucide-react";
 import { useApp } from "../context/AppContext";
 import { formatBps, formatCurrency } from "../utils/format";
 
@@ -30,10 +30,10 @@ function renderMarkdown(text) {
             key={j}
             className="mono"
             style={{
-              padding: "1px 5px",
+              padding: "2px 6px",
               borderRadius: 4,
               background: "rgba(255,255,255,0.08)",
-              fontSize: 12,
+              fontSize: 13,
             }}
           >
             {part.slice(1, -1)}
@@ -61,14 +61,14 @@ function ToolTraceAccordion({ trace = [], mode, modelDisplayName }) {
         onClick={() => setOpen((v) => !v)}
         className="btn-ghost"
         style={{
-          padding: "4px 9px",
+          padding: "5px 10px",
           border: "1px solid var(--border)",
           background: "var(--surface-raised)",
-          fontSize: 11,
+          fontSize: 12,
           color: "var(--emerald)",
         }}
       >
-        <Terminal size={11} />
+        <Terminal size={12} />
         {trace.length} deterministic tool{trace.length > 1 ? "s" : ""} called ·{" "}
         {mode === "gemini-live" ? (modelDisplayName || "Gemini 4 Hydrogen") : "Local Engine"}
         <ChevronDown
@@ -80,12 +80,12 @@ function ToolTraceAccordion({ trace = [], mode, modelDisplayName }) {
       {open && (
         <div
           className="panel-raised"
-          style={{ marginTop: 6, padding: 10, display: "flex", flexDirection: "column", gap: 8, fontSize: 11 }}
+          style={{ marginTop: 6, padding: 12, display: "flex", flexDirection: "column", gap: 8, fontSize: 12 }}
         >
           {trace.map((t, idx) => (
             <div key={idx} style={{ borderBottom: idx < trace.length - 1 ? "1px solid var(--border)" : "none", paddingBottom: idx < trace.length - 1 ? 8 : 0 }}>
               <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 3 }}>
-                <span className="mono" style={{ fontWeight: 700, color: "var(--sky)" }}>
+                <span className="mono" style={{ fontWeight: 700, color: "var(--sky-text)" }}>
                   {t.name}({JSON.stringify(t.args || {})})
                 </span>
                 <span className="mono" style={{ color: "var(--text-muted)" }}>
@@ -94,7 +94,7 @@ function ToolTraceAccordion({ trace = [], mode, modelDisplayName }) {
               </div>
               <div style={{ color: "var(--text-secondary)" }}>{t.summary}</div>
               {t.sources?.length > 0 && (
-                <div style={{ display: "flex", gap: 6, flexWrap: "wrap", marginTop: 5 }}>
+                <div style={{ display: "flex", gap: 6, flexWrap: "wrap", marginTop: 6 }}>
                   {t.sources.map((s, si) => (
                     <a
                       key={si}
@@ -102,9 +102,9 @@ function ToolTraceAccordion({ trace = [], mode, modelDisplayName }) {
                       target="_blank"
                       rel="noreferrer"
                       className="pill"
-                      style={{ textDecoration: "none", color: "var(--sky)", fontSize: 10 }}
+                      style={{ textDecoration: "none", color: "var(--sky-text)", fontSize: 12 }}
                     >
-                      <ExternalLink size={10} /> {s.title}
+                      <ExternalLink size={12} /> {s.title}
                     </a>
                   ))}
                 </div>
@@ -195,12 +195,20 @@ export default function Agent() {
             <div style={{ fontSize: 16, fontWeight: 700, display: "flex", alignItems: "center", gap: 8 }}>
               <Bot size={17} color="var(--emerald)" /> Bips Tool-Calling Analyst ({market})
             </div>
-            <div style={{ fontSize: 12, color: "var(--text-muted)" }}>
+            <div style={{ fontSize: 13, color: "var(--text-muted)" }}>
               Grounded in your live ledger, deterministic rules engine, and Google Search
             </div>
           </div>
           <span className={`pill ${aiStatus?.configured ? "pill-emerald" : "pill-sky"}`}>
-            <Sparkles size={11} />
+            <span
+              aria-hidden="true"
+              style={{
+                width: 6,
+                height: 6,
+                borderRadius: "50%",
+                background: aiStatus?.configured ? "var(--emerald)" : "var(--sky)",
+              }}
+            />
             {aiStatus?.configured ? `${aiStatus.displayName || aiStatus.model} · Live Tools` : "Deterministic Tool Agent"}
           </span>
         </div>
@@ -208,32 +216,32 @@ export default function Agent() {
         {/* Messages */}
         <div style={{ flex: 1, overflowY: "auto", padding: "20px 24px", display: "flex", flexDirection: "column", gap: 14 }}>
           {messages.length === 0 && (
-            <div style={{ margin: "auto", maxWidth: 580, textAlign: "center", padding: "24px 0" }}>
+            <div style={{ margin: "auto", maxWidth: 600, textAlign: "center", padding: "24px 0" }}>
               <div
                 style={{
                   width: 48,
                   height: 48,
-                  borderRadius: 12,
+                  borderRadius: 10,
                   background: "var(--emerald-dim)",
                   border: "1px solid var(--emerald-border)",
                   display: "inline-flex",
                   alignItems: "center",
                   justifyContent: "center",
                   color: "var(--emerald)",
-                  marginBottom: 12,
+                  marginBottom: 14,
                 }}
               >
                 <Bot size={22} />
               </div>
-              <div style={{ fontSize: 18, fontWeight: 700, marginBottom: 6 }}>
-                Ask Bips Anything About Your {market} Portfolio
-              </div>
-              <div style={{ fontSize: 13, color: "var(--text-secondary)", marginBottom: 18 }}>
+              <h1 className="display-title" style={{ fontSize: 28, marginBottom: 8 }}>
+                Ask Bips About Your {market} Portfolio
+              </h1>
+              <p style={{ fontSize: 14, color: "var(--text-secondary)", marginBottom: 18 }}>
                 Every number is queried from the deterministic engine and cited with an inspectable tool trace.
-              </div>
+              </p>
               <div style={{ display: "flex", gap: 8, flexWrap: "wrap", justifyContent: "center" }}>
                 {(STARTERS[market] || []).map((q) => (
-                  <button key={q} className="btn-secondary" style={{ fontSize: 12 }} onClick={() => sendMessage(q)}>
+                  <button key={q} className="btn-secondary" style={{ fontSize: 13 }} onClick={() => sendMessage(q)}>
                     {q}
                   </button>
                 ))}
@@ -254,10 +262,10 @@ export default function Agent() {
                 style={{
                   maxWidth: "78%",
                   padding: "12px 16px",
-                  borderRadius: m.role === "user" ? "14px 14px 4px 14px" : "14px 14px 14px 4px",
+                  borderRadius: m.role === "user" ? "10px 10px 4px 10px" : "10px 10px 10px 4px",
                   background: m.role === "user" ? "var(--emerald-dim)" : "var(--surface)",
                   border: `1px solid ${m.role === "user" ? "var(--emerald-border)" : "var(--border)"}`,
-                  fontSize: 13,
+                  fontSize: 14,
                   lineHeight: 1.65,
                 }}
               >
@@ -270,7 +278,7 @@ export default function Agent() {
           ))}
 
           {loading && (
-            <div className="panel" style={{ alignSelf: "flex-start", padding: "10px 14px", fontSize: 12, color: "var(--text-secondary)" }}>
+            <div className="panel" style={{ alignSelf: "flex-start", padding: "10px 14px", fontSize: 13, color: "var(--text-secondary)" }}>
               Running deterministic tools &amp; synthesizing response…
             </div>
           )}
@@ -324,20 +332,20 @@ export default function Agent() {
             className="panel-raised"
             style={{
               padding: 13,
-              borderColor: "rgba(245,158,11,0.3)",
+              borderColor: "var(--amber-border)",
               background: "var(--amber-dim)",
             }}
           >
-            <div style={{ display: "flex", alignItems: "center", gap: 6, color: "var(--amber)", fontSize: 11, fontWeight: 700, marginBottom: 4 }}>
+            <div style={{ display: "flex", alignItems: "center", gap: 6, color: "var(--amber-text)", fontSize: 12, fontWeight: 700, marginBottom: 4 }}>
               <AlertTriangle size={13} /> LIVE SIGNAL
             </div>
-            <div style={{ fontSize: 12, fontWeight: 600, marginBottom: 3 }}>{topAlert.title}</div>
-            <div style={{ fontSize: 11, color: "var(--text-secondary)", lineHeight: 1.5 }}>{topAlert.detail}</div>
+            <div style={{ fontSize: 14, fontWeight: 600, marginBottom: 4 }}>{topAlert.title}</div>
+            <div style={{ fontSize: 13, color: "var(--text-secondary)", lineHeight: 1.5 }}>{topAlert.detail}</div>
           </div>
         )}
 
         <div className="panel-raised" style={{ padding: 13 }}>
-          <div style={{ display: "flex", justifyContent: "space-between", fontSize: 11, marginBottom: 6 }}>
+          <div style={{ display: "flex", justifyContent: "space-between", fontSize: 12, marginBottom: 6 }}>
             <span className="eyebrow">{analyzeData?.summary?.latestMonthLabel || "Latest"} Goal</span>
             <span className="mono" style={{ fontWeight: 600 }}>
               {formatCurrency(latestMonthRewards, market)} / {formatCurrency(monthlyGoal, market)}
@@ -346,15 +354,15 @@ export default function Agent() {
           <div style={{ height: 6, borderRadius: 99, background: "rgba(255,255,255,0.08)", overflow: "hidden", marginBottom: 6 }}>
             <div style={{ height: "100%", width: `${goalPct}%`, background: "var(--emerald)", borderRadius: 99 }} />
           </div>
-          <div className="mono" style={{ fontSize: 11, color: "var(--text-muted)" }}>
+          <div className="mono" style={{ fontSize: 12, color: "var(--text-muted)" }}>
             {goalPct}% of monthly reward target
           </div>
         </div>
 
         <div className="panel-raised" style={{ padding: 13 }}>
           <div className="eyebrow" style={{ marginBottom: 6 }}>Session Telemetry</div>
-          <div className="mono" style={{ fontSize: 12, color: "var(--text-secondary)" }}>
-            Tool calls executed: <strong style={{ color: "var(--sky)" }}>{totalToolsUsed}</strong>
+          <div className="mono" style={{ fontSize: 13, color: "var(--text-secondary)" }}>
+            Tool calls executed: <strong style={{ color: "var(--sky-text)" }}>{totalToolsUsed}</strong>
           </div>
         </div>
       </aside>

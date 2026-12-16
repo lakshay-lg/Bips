@@ -15,11 +15,11 @@ export default function CardVisual({ name = "Card", network = "Visa", issuer = "
   return (
     <div
       style={{
-        width: compact ? 132 : 178,
-        height: compact ? 82 : 110,
-        borderRadius: compact ? 10 : 12,
+        width: compact ? 156 : 204,
+        height: compact ? 96 : 124,
+        borderRadius: compact ? 8 : 10,
         background: bg,
-        border: "1px solid rgba(255,255,255,0.12)",
+        border: "1px solid rgba(255,255,255,0.14)",
         padding: compact ? "10px 12px" : "13px 15px",
         display: "flex",
         flexDirection: "column",
@@ -27,28 +27,19 @@ export default function CardVisual({ name = "Card", network = "Visa", issuer = "
         position: "relative",
         overflow: "hidden",
         flexShrink: 0,
-        boxShadow: "0 10px 26px rgba(0,0,0,0.45)",
       }}
     >
-      <div
-        style={{
-          position: "absolute",
-          right: -24,
-          top: -24,
-          width: 84,
-          height: 84,
-          borderRadius: "50%",
-          background: "radial-gradient(circle, rgba(255,255,255,0.11), transparent 70%)",
-        }}
-      />
-      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 6 }}>
         <span
           className="mono"
           style={{
-            fontSize: 9,
-            letterSpacing: "0.1em",
-            color: "rgba(255,255,255,0.55)",
+            fontSize: 12,
+            letterSpacing: "0.06em",
+            color: "rgba(248, 250, 252, 0.80)",
             textTransform: "uppercase",
+            overflow: "hidden",
+            textOverflow: "ellipsis",
+            whiteSpace: "nowrap",
           }}
         >
           {issuer || "BIPS"}
@@ -56,10 +47,11 @@ export default function CardVisual({ name = "Card", network = "Visa", issuer = "
         <span
           className="mono"
           style={{
-            fontSize: 9,
+            fontSize: 12,
             fontWeight: 700,
-            color: "rgba(255,255,255,0.7)",
-            letterSpacing: "0.06em",
+            color: "rgba(248, 250, 252, 0.88)",
+            letterSpacing: "0.04em",
+            flexShrink: 0,
           }}
         >
           {network.toUpperCase()}
@@ -69,10 +61,10 @@ export default function CardVisual({ name = "Card", network = "Visa", issuer = "
       <div>
         <div
           style={{
-            fontSize: compact ? 11 : 13,
+            fontSize: compact ? 12 : 14,
             fontWeight: 700,
             color: "#F8FAFC",
-            lineHeight: 1.2,
+            lineHeight: 1.25,
             overflow: "hidden",
             textOverflow: "ellipsis",
             whiteSpace: "nowrap",
@@ -83,10 +75,10 @@ export default function CardVisual({ name = "Card", network = "Visa", issuer = "
         <div
           className="mono"
           style={{
-            fontSize: 9,
-            color: "rgba(255,255,255,0.42)",
-            marginTop: 3,
-            letterSpacing: "0.08em",
+            fontSize: 12,
+            color: "rgba(248, 250, 252, 0.80)",
+            marginTop: 4,
+            letterSpacing: "0.06em",
           }}
         >
           •••• {(1000 + (hash % 8999)).toString()}

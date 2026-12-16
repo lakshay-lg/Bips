@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { Upload, Sparkles, X, AlertTriangle, CheckCircle2, FileSpreadsheet } from "lucide-react";
+import { Upload, X, AlertTriangle, CheckCircle2, FileSpreadsheet } from "lucide-react";
 import { useApp } from "../context/AppContext";
 import { CATEGORY_KEYS, categoryLabel, formatCurrency } from "../utils/format";
 
@@ -127,12 +127,12 @@ export default function IngestModal({ open, onClose }) {
           }}
         >
           <div>
-            <div style={{ fontSize: 16, fontWeight: 700, display: "flex", alignItems: "center", gap: 8 }}>
-              <Sparkles size={16} color="var(--emerald)" />
+            <div style={{ fontSize: 17, fontWeight: 700, display: "flex", alignItems: "center", gap: 8 }}>
+              <FileSpreadsheet size={17} color="var(--emerald)" />
               Multimodal Statement &amp; Receipt Ingestion ({market})
             </div>
-            <div style={{ fontSize: 12, color: "var(--text-secondary)", marginTop: 2 }}>
-              Upload a PDF statement, Excel workbook (.xlsx), CSV export, or receipt photo — {modelLabel} &amp; deterministic parsers extract &amp; deduplicate before commit.
+            <div style={{ fontSize: 14, color: "var(--text-secondary)", marginTop: 4, lineHeight: 1.5 }}>
+              Upload a PDF statement, Excel workbook (.xlsx), CSV export, or receipt photo — {modelLabel} and deterministic parsers extract and deduplicate before commit.
             </div>
           </div>
           <button onClick={onClose} className="btn-ghost" style={{ padding: 6 }}>
@@ -192,10 +192,10 @@ export default function IngestModal({ open, onClose }) {
                 >
                   <Upload size={20} />
                 </div>
-                <div style={{ fontSize: 15, fontWeight: 600, marginBottom: 4 }}>
+                <div style={{ fontSize: 15, fontWeight: 600, marginBottom: 6 }}>
                   {loading ? "Extracting transactions..." : "Drop or click to upload PDF, Excel (.xlsx), receipt image, or CSV"}
                 </div>
-                <div style={{ fontSize: 12, color: "var(--text-muted)" }}>
+                <div style={{ fontSize: 14, color: "var(--text-muted)" }}>
                   Supports PDF &amp; receipt images via {modelLabel} multimodal + deterministic Excel &amp; CSV parsing
                 </div>
               </label>
@@ -214,8 +214,8 @@ export default function IngestModal({ open, onClose }) {
                 <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
                   <FileSpreadsheet size={18} color="var(--sky)" />
                   <div>
-                    <div style={{ fontSize: 13, fontWeight: 600 }}>Want to test reconciliation right now?</div>
-                    <div style={{ fontSize: 12, color: "var(--text-secondary)" }}>
+                    <div style={{ fontSize: 14, fontWeight: 600 }}>Want to test reconciliation right now?</div>
+                    <div style={{ fontSize: 14, color: "var(--text-secondary)" }}>
                       Load a realistic {market} sample batch (includes 1 intentional duplicate to test deduping).
                     </div>
                   </div>
@@ -259,8 +259,8 @@ export default function IngestModal({ open, onClose }) {
                 </button>
               </div>
 
-              <div style={{ border: "1px solid var(--border)", borderRadius: 12, overflowX: "auto" }}>
-                <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 12 }}>
+              <div style={{ border: "1px solid var(--border)", borderRadius: 10, overflowX: "auto" }}>
+                <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 13 }}>
                   <thead>
                     <tr style={{ borderBottom: "1px solid var(--border)", background: "var(--surface-raised)", textAlign: "left" }}>
                       <th style={{ padding: "10px 12px" }}>Import</th>
@@ -289,7 +289,7 @@ export default function IngestModal({ open, onClose }) {
                         <td style={{ padding: "10px 12px" }}>
                           <select
                             className="input-field"
-                            style={{ padding: "5px 8px", fontSize: 12 }}
+                            style={{ padding: "5px 8px", fontSize: 13 }}
                             value={row.category}
                             onChange={(e) => updateRow(idx, { category: e.target.value })}
                           >
@@ -303,7 +303,7 @@ export default function IngestModal({ open, onClose }) {
                         <td style={{ padding: "10px 12px" }}>
                           <select
                             className="input-field"
-                            style={{ padding: "5px 8px", fontSize: 12 }}
+                            style={{ padding: "5px 8px", fontSize: 13 }}
                             value={row.cardUsed}
                             onChange={(e) => updateRow(idx, { cardUsed: e.target.value })}
                           >

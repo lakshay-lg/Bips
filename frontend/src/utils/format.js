@@ -9,7 +9,7 @@ export const CATEGORY_META = {
   utilities: { label: "Bills & Utilities", color: "#A78BFA" },
   rent: { label: "Rent & Housing", color: "#FB7185" },
   wallet_load: { label: "Wallet & Transfers", color: "#94A3B8" },
-  others: { label: "General / Other", color: "#64748B" },
+  others: { label: "General / Other", color: "#95A0B0" },
 };
 
 export const CATEGORY_KEYS = Object.keys(CATEGORY_META);
@@ -19,7 +19,7 @@ export function categoryLabel(cat) {
 }
 
 export function categoryColor(cat) {
-  return CATEGORY_META[cat]?.color || "#64748B";
+  return CATEGORY_META[cat]?.color || "#95A0B0";
 }
 
 export function formatCurrency(amount, market = "US") {

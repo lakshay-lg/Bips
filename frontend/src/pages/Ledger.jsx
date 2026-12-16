@@ -89,10 +89,10 @@ export default function Ledger() {
       {/* Header */}
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-end", flexWrap: "wrap", gap: 12 }}>
         <div>
-          <div className="eyebrow" style={{ color: "var(--emerald)", marginBottom: 6 }}>
-            AUDITED TRANSACTION LEDGER ({market})
+          <div className="eyebrow" style={{ color: "var(--emerald)", marginBottom: 4 }}>
+            TRANSACTION LEDGER ({market})
           </div>
-          <h1 style={{ fontSize: 28, fontWeight: 700, letterSpacing: "-0.02em" }}>
+          <h1 className="display-title" style={{ fontSize: 32, lineHeight: 1.12 }}>
             Full Spend &amp; Formula Lineage
           </h1>
         </div>
@@ -220,7 +220,7 @@ export default function Ledger() {
           {onlyMissed ? "Showing Missed Only" : "Missed Only"}
         </button>
 
-        <div className="mono" style={{ marginLeft: "auto", fontSize: 12, color: "var(--text-secondary)" }}>
+        <div className="mono" style={{ marginLeft: "auto", fontSize: 13, color: "var(--text-secondary)" }}>
           {filtered.length} rows · {formatCurrency(totalShownSpend, market)} ·{" "}
           <span style={{ color: "var(--rose)" }}>{formatCurrency(totalShownMissed, market)} missed</span>
         </div>
@@ -228,7 +228,7 @@ export default function Ledger() {
 
       {/* Table */}
       <div className="panel" style={{ overflowX: "auto" }}>
-        <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 13 }}>
+        <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 14 }}>
           <thead>
             <tr style={{ borderBottom: "1px solid var(--border)", background: "var(--surface-raised)", textAlign: "left" }}>
               <th className="eyebrow" style={{ padding: "11px 14px" }}>Date</th>
@@ -250,7 +250,7 @@ export default function Ledger() {
                 onClick={() => setInspectedTxn(t)}
                 style={{ borderBottom: "1px solid var(--border)", cursor: "pointer" }}
               >
-                <td className="mono" style={{ padding: "11px 14px", fontSize: 12, color: "var(--text-muted)" }}>
+                <td className="mono" style={{ padding: "11px 14px", fontSize: 13, color: "var(--text-muted)" }}>
                   {t.date}
                 </td>
                 <td style={{ padding: "11px 12px", fontWeight: 600 }}>{t.merchant}</td>
@@ -264,7 +264,7 @@ export default function Ledger() {
                 <td style={{ padding: "11px 12px" }}>
                   <span className={`pill ${t.isOptimal ? "pill-emerald" : "pill-sky"}`}>{t.optimalCard}</span>
                 </td>
-                <td className="mono" style={{ padding: "11px 12px", textAlign: "right", fontSize: 12 }}>
+                <td className="mono" style={{ padding: "11px 12px", textAlign: "right", fontSize: 13 }}>
                   {formatCurrency(t.actualReward, market)} /{" "}
                   <span style={{ color: "var(--emerald)" }}>{formatCurrency(t.optimalReward, market)}</span>
                 </td>
