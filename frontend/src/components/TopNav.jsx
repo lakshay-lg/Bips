@@ -33,14 +33,14 @@ export default function TopNav({ openPanel, setOpenPanel }) {
         top: 0,
         zIndex: 150,
         height: "var(--nav-h)",
-        background: "rgba(11, 12, 14, 0.94)",
+        background: "rgba(8, 9, 12, 0.92)",
         backdropFilter: "blur(18px)",
         WebkitBackdropFilter: "blur(18px)",
         borderBottom: "1px solid var(--border)",
         display: "flex",
         alignItems: "center",
-        gap: 12,
-        padding: "0 16px",
+        gap: 10,
+        padding: "0 14px",
       }}
     >
       {/* Brand mark -> Workspace Launcher */}
@@ -49,12 +49,12 @@ export default function TopNav({ openPanel, setOpenPanel }) {
         style={{ textDecoration: "none", display: "flex", alignItems: "center", gap: 8, flexShrink: 0 }}
         title="Bips Workspace Launcher"
       >
-        <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
-          <rect width="28" height="28" rx="8" fill="#10B981" fillOpacity="0.14" stroke="#10B981" strokeOpacity="0.45" />
-          <path d="M8 18L12.5 13.5L15.5 16.5L20 10" stroke="#10B981" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" />
-          <circle cx="20" cy="10" r="2" fill="#38BDF8" />
+        <svg width="26" height="26" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+          <rect width="28" height="28" rx="7" fill="#101216" stroke="rgba(255,255,255,0.22)" />
+          <path d="M7.5 18.5L12 14L15 17L20.5 10" stroke="#34D399" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" />
+          <circle cx="20.5" cy="10" r="2" fill="#5CC8FF" />
         </svg>
-        <span style={{ fontWeight: 700, fontSize: 16, letterSpacing: "-0.02em" }}>Bips</span>
+        <span style={{ fontWeight: 700, fontSize: 16, letterSpacing: "-0.025em", whiteSpace: "nowrap" }}>Bips</span>
       </NavLink>
 
       {/* Always-visible Workspace Switcher */}
@@ -76,16 +76,17 @@ export default function TopNav({ openPanel, setOpenPanel }) {
             display: "inline-flex",
             alignItems: "center",
             gap: 5,
-            padding: "4px 10px",
+            padding: "4px 9px",
             borderRadius: 5,
             border: "none",
-            fontSize: 13,
+            fontSize: 12,
             fontWeight: 600,
+            whiteSpace: "nowrap",
             background: isCredit ? "var(--emerald-dim)" : "transparent",
             color: isCredit ? "var(--emerald)" : "var(--text-secondary)",
           }}
         >
-          <CreditCard size={13} />
+          <CreditCard size={13} className="nav-hide-xs" />
           Credit
         </button>
         <button
@@ -94,23 +95,24 @@ export default function TopNav({ openPanel, setOpenPanel }) {
             display: "inline-flex",
             alignItems: "center",
             gap: 5,
-            padding: "4px 10px",
+            padding: "4px 9px",
             borderRadius: 5,
             border: "none",
-            fontSize: 13,
+            fontSize: 12,
             fontWeight: 600,
+            whiteSpace: "nowrap",
             background: isEquities ? "var(--sky-dim)" : "transparent",
             color: isEquities ? "var(--sky-text)" : "var(--text-secondary)",
           }}
         >
-          <TrendingUp size={13} />
+          <TrendingUp size={13} className="nav-hide-xs" />
           Equities
         </button>
       </div>
 
       {/* Active Workspace Tabs (desktop) */}
       {(isCredit || isEquities) && (
-        <nav className="desktop-only" style={{ display: "flex", gap: 3, marginLeft: 4 }}>
+        <nav className="desktop-only" style={{ display: "flex", gap: 2, marginLeft: 4 }}>
           {(isCredit ? CREDIT_LINKS : EQUITIES_LINKS).map(({ to, label, end }) => (
             <NavLink
               key={to}
@@ -118,14 +120,15 @@ export default function TopNav({ openPanel, setOpenPanel }) {
               end={end}
               style={({ isActive }) => ({
                 padding: "6px 11px",
-                borderRadius: 8,
+                borderRadius: 7,
                 textDecoration: "none",
                 fontSize: 13,
                 fontWeight: isActive ? 600 : 500,
+                whiteSpace: "nowrap",
                 color: isActive ? "var(--text-primary)" : "var(--text-secondary)",
                 background: isActive ? "var(--surface-raised)" : "transparent",
                 border: isActive ? "1px solid var(--border-strong)" : "1px solid transparent",
-                transition: "all 0.14s",
+                transition: "all 0.14s ease",
               })}
             >
               {label}
@@ -140,16 +143,17 @@ export default function TopNav({ openPanel, setOpenPanel }) {
           className="desktop-only"
           onClick={() => setOpenPanel(openPanel === "search" ? null : "search")}
           style={{
-            flex: "0 1 210px",
+            flex: "0 1 200px",
             display: "flex",
             alignItems: "center",
             gap: 8,
             background: "var(--surface)",
             border: "1px solid var(--border)",
             borderRadius: 7,
-            padding: "6px 10px",
+            padding: "5px 10px",
             color: "var(--text-secondary)",
             fontSize: 13,
+            whiteSpace: "nowrap",
           }}
         >
           <Search size={13} />
@@ -189,36 +193,42 @@ export default function TopNav({ openPanel, setOpenPanel }) {
       )}
 
       {/* Right controls */}
-      <div style={{ marginLeft: "auto", display: "flex", alignItems: "center", gap: 8 }}>
+      <div style={{ marginLeft: "auto", display: "flex", alignItems: "center", gap: 6, flexShrink: 0 }}>
         {isCredit && (
           <div
+            role="group"
+            aria-label="Market selector"
             style={{
               display: "inline-flex",
               padding: 2,
               borderRadius: 7,
               background: "var(--surface)",
               border: "1px solid var(--border)",
+              flexShrink: 0,
             }}
           >
             {[
-              { code: "US", label: "US $" },
-              { code: "IN", label: "IN ₹" },
+              { code: "US", long: "US $", short: "$" },
+              { code: "IN", long: "IN ₹", short: "₹" },
             ].map((m) => (
               <button
                 key={m.code}
                 onClick={() => setMarket(m.code)}
                 className="mono"
+                aria-label={`${m.code} market`}
                 style={{
-                  padding: "4px 9px",
+                  padding: "4px 8px",
                   borderRadius: 5,
                   border: "none",
                   fontSize: 12,
                   fontWeight: 600,
+                  whiteSpace: "nowrap",
                   background: market === m.code ? "var(--surface-raised)" : "transparent",
                   color: market === m.code ? "var(--emerald)" : "var(--text-secondary)",
                 }}
               >
-                {m.label}
+                <span className="desktop-long">{m.long}</span>
+                <span className="mobile-short">{m.short}</span>
               </button>
             ))}
           </div>
@@ -249,7 +259,7 @@ export default function TopNav({ openPanel, setOpenPanel }) {
           <>
             <button
               className="btn-secondary desktop-only"
-              style={{ padding: "6px 12px", fontSize: 13 }}
+              style={{ padding: "5px 11px", fontSize: 13 }}
               onClick={() => setIngestOpen(true)}
             >
               <Upload size={13} />
@@ -260,9 +270,9 @@ export default function TopNav({ openPanel, setOpenPanel }) {
               onClick={() => setOpenPanel(openPanel === "notifications" ? null : "notifications")}
               aria-label="Notifications"
               style={{
-                width: 32,
-                height: 32,
-                borderRadius: 8,
+                width: 30,
+                height: 30,
+                borderRadius: 7,
                 background: openPanel === "notifications" ? "var(--emerald-dim)" : "var(--surface)",
                 border: `1px solid ${openPanel === "notifications" ? "var(--emerald-border)" : "var(--border)"}`,
                 display: "flex",
@@ -270,6 +280,7 @@ export default function TopNav({ openPanel, setOpenPanel }) {
                 justifyContent: "center",
                 color: openPanel === "notifications" ? "var(--emerald)" : "var(--text-secondary)",
                 position: "relative",
+                flexShrink: 0,
               }}
             >
               <Bell size={14} />
@@ -278,11 +289,11 @@ export default function TopNav({ openPanel, setOpenPanel }) {
                   style={{
                     position: "absolute",
                     top: 5,
-                    right: 6,
+                    right: 5,
                     width: 6,
                     height: 6,
                     borderRadius: "50%",
-                    background: "var(--rose)",
+                    background: "var(--rose-solid)",
                   }}
                 />
               )}
@@ -292,15 +303,16 @@ export default function TopNav({ openPanel, setOpenPanel }) {
               onClick={() => setOpenPanel(openPanel === "settings" ? null : "settings")}
               aria-label="Settings"
               style={{
-                width: 32,
-                height: 32,
-                borderRadius: 8,
+                width: 30,
+                height: 30,
+                borderRadius: 7,
                 background: openPanel === "settings" ? "var(--emerald-dim)" : "var(--surface)",
                 border: `1px solid ${openPanel === "settings" ? "var(--emerald-border)" : "var(--border)"}`,
                 display: "flex",
                 alignItems: "center",
                 justifyContent: "center",
                 color: openPanel === "settings" ? "var(--emerald)" : "var(--text-secondary)",
+                flexShrink: 0,
               }}
             >
               <Settings size={14} />

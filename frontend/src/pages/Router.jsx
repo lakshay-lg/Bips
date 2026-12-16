@@ -200,6 +200,9 @@ export default function Router() {
               </div>
               <span className="mono" style={{ fontSize: 13, fontWeight: 700, color: "var(--emerald)" }}>
                 +{formatBps(result.best.effectiveBps)} effective yield
+                {result.rankedOwned?.[1] && result.best.rewardAmount > result.rankedOwned[1].rewardAmount
+                  ? ` · +${formatCurrency(result.best.rewardAmount - result.rankedOwned[1].rewardAmount, market)} vs runner-up`
+                  : ""}
               </span>
             </div>
 
@@ -306,30 +309,47 @@ export default function Router() {
                     <th className="eyebrow" style={{ padding: "8px 8px 10px 0" }}>Card</th>
                     <th className="eyebrow" style={{ padding: "8px" }}>Matched Rule</th>
                     <th className="eyebrow" style={{ padding: "8px" }}>Formula</th>
-                    <th className="eyebrow" style={{ padding: "8px", textAlign: "right" }}>Yield</th>
+                    <th className="eyebrow" style={{ padding: "8px", minWidth: 140 }}>Yield</th>
                     <th className="eyebrow" style={{ padding: "8px 0 10px 8px", textAlign: "right" }}>Reward</th>
                   </tr>
                 </thead>
                 <tbody>
-                  {result.rankedOwned.map((c, idx) => (
+                  {result.rankedOwned.map((c, idx) => {
+                    const maxBps = Math.max(...result.rankedOwned.map((x) => x.effectiveBps || 0), 1);
+                    const barPct = Math.max(c.effectiveBps > 0 ? 6 : 0, (c.effectiveBps / maxBps) * 100);
+                    return (
                     <tr key={c.cardId} style={{ borderBottom: "1px solid var(--border)" }}>
-                      <td style={{ padding: "11px 8px 11px 0", fontWeight: 600 }}>
+                      <td style={{ padding: "12px 8px 12px 0", fontWeight: 600 }}>
                         {idx === 0 && <span style={{ color: "var(--emerald)", marginRight: 6 }}>★</span>}
                         {c.cardName}
                       </td>
-                      <td style={{ padding: "11px 8px", color: c.isExcluded ? "var(--rose)" : "var(--text-secondary)" }}>
+                      <td style={{ padding: "12px 8px", color: c.isExcluded ? "var(--rose)" : "var(--text-secondary)" }}>
                         {c.matchedRule}
                       </td>
-                      <td className="mono" style={{ padding: "11px 8px", fontSize: 12, color: "var(--text-secondary)" }}>
+                      <td className="mono" style={{ padding: "12px 8px", fontSize: 12, color: "var(--text-secondary)" }}>
                         {c.formula}
                       </td>
-                      <td className="mono" style={{ padding: "11px 8px", textAlign: "right" }}>
-                        {formatBps(c.effectiveBps)}
+                      <td style={{ padding: "12px 8px" }}>
+                        <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+                          <div style={{ flex: 1, height: 6, borderRadius: 3, background: "rgba(255,255,255,0.07)", overflow: "hidden" }}>
+                            <div
+                              style={{
+                                width: `${barPct}%`,
+                                height: "100%",
+                                borderRadius: 3,
+                                background: idx === 0 ? "#34D399" : c.isExcluded ? "#F43F5E" : "#5CC8FF",
+                              }}
+                            />
+                          </div>
+                          <span className="mono" style={{ fontSize: 12, minWidth: 56, textAlign: "right", color: idx === 0 ? "var(--emerald)" : "var(--text-secondary)" }}>
+                            {formatBps(c.effectiveBps)}
+                          </span>
+                        </div>
                       </td>
                       <td
                         className="mono"
                         style={{
-                          padding: "11px 0 11px 8px",
+                          padding: "12px 0 12px 8px",
                           textAlign: "right",
                           fontWeight: 700,
                           color: idx === 0 ? "var(--emerald)" : c.isExcluded ? "var(--rose)" : "var(--text-primary)",
@@ -338,7 +358,8 @@ export default function Router() {
                         {formatCurrency(c.rewardAmount, market)}
                       </td>
                     </tr>
-                  ))}
+                    );
+                  })}
                 </tbody>
               </table>
             </div>

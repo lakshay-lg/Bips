@@ -53,6 +53,8 @@ export default function EquitiesThresholds() {
   }, [results, vol, move]);
 
   const hitCount = judged.filter((r) => r.triggered).length;
+  const volPct = ((vol - 1.2) / (5 - 1.2)) * 100;
+  const movePct = ((move - 1) / (10 - 1)) * 100;
 
   return (
     <div className="page-shell" style={{ maxWidth: 1020, display: "flex", flexDirection: "column", gap: 18 }}>
@@ -80,13 +82,14 @@ export default function EquitiesThresholds() {
           </div>
           <input
             id="vol-slider"
+            className="range-slider"
             type="range"
             min="1.2"
             max="5"
             step="0.1"
             value={vol}
             onChange={(e) => setVol(Number(e.target.value))}
-            style={{ width: "100%", accentColor: "#38BDF8" }}
+            style={{ background: `linear-gradient(to right, #5CC8FF ${volPct}%, #1D212B ${volPct}%)` }}
           />
         </div>
 
@@ -100,13 +103,14 @@ export default function EquitiesThresholds() {
           </div>
           <input
             id="mv-slider"
+            className="range-slider"
             type="range"
             min="1"
             max="10"
             step="0.5"
             value={move}
             onChange={(e) => setMove(Number(e.target.value))}
-            style={{ width: "100%", accentColor: "#F59E0B" }}
+            style={{ background: `linear-gradient(to right, #FBBF24 ${movePct}%, #1D212B ${movePct}%)` }}
           />
         </div>
       </div>
@@ -174,8 +178,15 @@ export default function EquitiesThresholds() {
                     </div>
                   </td>
                   <td className="mono" style={{ padding: "10px 8px", textAlign: "right" }}>{r.volume_multiple}x</td>
-                  <td className="mono" style={{ padding: "10px 0 10px 8px", textAlign: "right", color: "var(--text-secondary)" }}>
-                    {r.delivery_pct ?? "n/a"}%
+                  <td style={{ padding: "10px 0 10px 8px", textAlign: "right", minWidth: 110 }}>
+                    <div style={{ display: "inline-flex", alignItems: "center", gap: 8 }}>
+                      <div style={{ width: 46, height: 5, borderRadius: 3, background: "rgba(255,255,255,0.08)", overflow: "hidden" }}>
+                        <div style={{ width: `${Math.min(100, Number(r.delivery_pct || 0))}%`, height: "100%", background: "#95A0B0" }} />
+                      </div>
+                      <span className="mono" style={{ fontSize: 13, color: "var(--text-secondary)", minWidth: 44, textAlign: "right" }}>
+                        {r.delivery_pct ?? "n/a"}%
+                      </span>
+                    </div>
                   </td>
                 </tr>
               );

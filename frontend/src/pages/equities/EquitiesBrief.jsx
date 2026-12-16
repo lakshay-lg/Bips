@@ -106,6 +106,7 @@ export default function EquitiesBrief() {
   const [refreshing, setRefreshing] = useState(false);
   const [refreshNote, setRefreshNote] = useState("");
   const [routineOpen, setRoutineOpen] = useState(false);
+  const [pulseSort, setPulseSort] = useState("alpha"); // "alpha" | "move"
   const navigate = useNavigate();
 
   const thresholds = useMemo(() => loadThresholds(), []);
@@ -160,6 +161,43 @@ export default function EquitiesBrief() {
       .sort((a, b) => Number(b.triggered) - Number(a.triggered) || Math.abs(b.move_pct_raw) - Math.abs(a.move_pct_raw));
   }, [alerts, thresholds]);
 
+  const pulseSorted = useMemo(() => {
+    const list = [...judged];
+    if (pulseSort === "move") {
+      return list.sort((a, b) => (b.move_pct || 0) - (a.move_pct || 0));
+    }
+    return list.sort((a, b) => a.symbol.localeCompare(b.symbol));
+  }, [judged, pulseSort]);
+
+  const maxAbsMove = useMemo(
+    () => Math.max(...pulseSorted.map((r) => Math.abs(r.move_pct || 0)), 1),
+    [pulseSorted]
+  );
+
+  const breadth = useMemo(() => {
+    let up = 0;
+    let flat = 0;
+    let down = 0;
+    let sum = 0;
+    for (const r of judged) {
+      const m = Number(r.move_pct || 0);
+      sum += m;
+      if (m > 0.35) up += 1;
+      else if (m < -0.35) down += 1;
+      else flat += 1;
+    }
+    const n = Math.max(1, judged.length);
+    return {
+      up,
+      flat,
+      down,
+      avg: sum / n,
+      upPct: (up / n) * 100,
+      flatPct: (flat / n) * 100,
+      downPct: (down / n) * 100,
+    };
+  }, [judged]);
+
   if (loading && !brief) {
     return (
       <div className="page-shell" style={{ paddingTop: 60, textAlign: "center", color: "var(--text-secondary)" }}>
@@ -183,8 +221,6 @@ export default function EquitiesBrief() {
   const movesIn = movesInWindow ? triggeredMoves : [];
   const movesOut = movesInWindow ? [] : triggeredMoves;
   const attentionCount = high.length + movesIn.length;
-
-  const pulseSorted = [...judged].sort((a, b) => a.symbol.localeCompare(b.symbol));
 
   return (
     <div className="page-shell" style={{ display: "flex", flexDirection: "column", gap: 18 }}>
@@ -250,51 +286,137 @@ export default function EquitiesBrief() {
         </div>
       </div>
 
-      {/* 20-Stock Portfolio Pulse */}
-      <div className="panel" style={{ padding: 16 }}>
-        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 8, marginBottom: 12 }}>
-          <div style={{ fontSize: 15, fontWeight: 700 }}>
-            Portfolio Pulse ({pulseSorted.length} NSE Holdings · Session {brief.price_session})
+      {/* 20-Stock Portfolio Pulse Heatmap */}
+      <div className="panel" style={{ padding: 20 }}>
+        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", flexWrap: "wrap", gap: 10, marginBottom: 14 }}>
+          <div>
+            <div style={{ fontSize: 16, fontWeight: 700 }}>
+              Portfolio Pulse ({pulseSorted.length} NSE Holdings · Session {brief.price_session})
+            </div>
+            <div className="mono" style={{ fontSize: 12, color: "var(--text-secondary)", marginTop: 4, display: "flex", gap: 12, flexWrap: "wrap" }}>
+              <span><strong style={{ color: "var(--emerald)" }}>{breadth.up}</strong> advancing</span>
+              <span><strong>{breadth.flat}</strong> flat</span>
+              <span><strong style={{ color: "var(--rose)" }}>{breadth.down}</strong> declining</span>
+              <span style={{ color: "var(--text-muted)" }}>
+                Avg{" "}
+                <strong style={{ color: breadth.avg >= 0 ? "var(--emerald)" : "var(--rose)" }}>
+                  {signed(breadth.avg, 2)}
+                </strong>
+              </span>
+            </div>
           </div>
-          <div style={{ fontSize: 12, color: "var(--text-muted)" }}>
-            Amber outline = volume &gt; {thresholds.vol}x median or move &gt; {thresholds.move}% · Tap any stock to research
+
+          <div className="seg-group" role="group" aria-label="Sort holdings">
+            <button
+              className={`seg-btn ${pulseSort === "alpha" ? "active-sky" : ""}`}
+              onClick={() => setPulseSort("alpha")}
+            >
+              A–Z
+            </button>
+            <button
+              className={`seg-btn ${pulseSort === "move" ? "active-sky" : ""}`}
+              onClick={() => setPulseSort("move")}
+            >
+              By Move
+            </button>
           </div>
+        </div>
+
+        {/* Session breadth proportional bar */}
+        <div
+          style={{
+            height: 6,
+            borderRadius: 4,
+            overflow: "hidden",
+            display: "flex",
+            gap: 2,
+            background: "rgba(255,255,255,0.05)",
+            marginBottom: 14,
+          }}
+        >
+          <div style={{ width: `${breadth.upPct}%`, background: "#34D399" }} />
+          <div style={{ width: `${breadth.flatPct}%`, background: "#4B5563" }} />
+          <div style={{ width: `${breadth.downPct}%`, background: "#F43F5E" }} />
         </div>
 
         <div className="pulse-grid">
           {pulseSorted.map((r) => {
-            const up = r.move_pct > 0;
-            const neutral = Math.abs(r.move_pct) < 0.5;
+            const mv = Number(r.move_pct || 0);
+            const up = mv > 0.35;
+            const down = mv < -0.35;
+            const intensity = Math.min(1, Math.abs(mv) / maxAbsMove);
+            const washAlpha = (0.045 + intensity * 0.105).toFixed(3);
+            const tileBg = r.triggered
+              ? "rgba(245, 158, 11, 0.13)"
+              : up
+              ? `rgba(16, 185, 129, ${washAlpha})`
+              : down
+              ? `rgba(244, 63, 94, ${washAlpha})`
+              : "var(--surface-raised)";
+            const barColor = r.triggered ? "#FBBF24" : up ? "#34D399" : down ? "#F43F5E" : "#4B5563";
+            const barWidth = Math.max(up || down ? 10 : 4, intensity * 100);
+
             return (
               <button
                 key={r.symbol}
+                className="pulse-tile"
                 onClick={() => navigate(`/equities/research/${encodeURIComponent(r.symbol)}`)}
                 style={{
                   display: "flex",
+                  flexDirection: "column",
                   justifyContent: "space-between",
-                  alignItems: "center",
-                  padding: "9px 11px",
-                  borderRadius: 7,
-                  background: r.triggered ? "var(--amber-dim)" : "var(--surface-raised)",
+                  gap: 6,
+                  padding: "10px 12px 11px",
+                  background: tileBg,
                   border: `1px solid ${r.triggered ? "var(--amber-border)" : "var(--border)"}`,
+                  borderLeft: r.triggered ? "3px solid var(--amber)" : undefined,
                   color: "var(--text-primary)",
                   textAlign: "left",
                 }}
               >
-                <span className="mono" style={{ fontSize: 12, fontWeight: 700 }}>{r.symbol}</span>
+                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", gap: 6, width: "100%" }}>
+                  <span className="mono" style={{ fontSize: 12, fontWeight: 700, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+                    {r.symbol}
+                  </span>
+                  <span
+                    className="mono"
+                    style={{
+                      fontSize: 12,
+                      fontWeight: 600,
+                      color: up ? "var(--emerald)" : down ? "var(--rose)" : "var(--text-secondary)",
+                      flexShrink: 0,
+                    }}
+                  >
+                    {signed(mv, 1)}
+                  </span>
+                </div>
+
+                {r.triggered && (
+                  <div className="mono" style={{ fontSize: 12, color: "var(--amber-text)", lineHeight: 1.1 }}>
+                    {r.volume_multiple}x vol
+                  </div>
+                )}
+
+                {/* Proportional magnitude bar along bottom */}
                 <span
-                  className="mono"
+                  aria-hidden="true"
                   style={{
-                    fontSize: 12,
-                    fontWeight: 600,
-                    color: neutral ? "var(--text-secondary)" : up ? "var(--emerald)" : "var(--rose)",
+                    position: "absolute",
+                    left: 0,
+                    bottom: 0,
+                    height: 2.5,
+                    width: `${barWidth}%`,
+                    background: barColor,
+                    opacity: 0.9,
                   }}
-                >
-                  {signed(r.move_pct, 1)}
-                </span>
+                />
               </button>
             );
           })}
+        </div>
+
+        <div style={{ fontSize: 12, color: "var(--text-muted)", marginTop: 12 }}>
+          Amber rail = volume &gt; {thresholds.vol}x median or move &gt; {thresholds.move}% · Bottom bar scales to session's largest move · Click any holding to open dossier
         </div>
       </div>
 
@@ -308,7 +430,7 @@ export default function EquitiesBrief() {
           </div>
 
           {movesIn.map((m) => (
-            <div key={`mv-${m.symbol}`} className="panel" style={{ padding: 16, borderColor: "var(--amber-border)" }}>
+            <div key={`mv-${m.symbol}`} className="panel" style={{ padding: "16px 18px", borderLeft: "3px solid var(--amber)" }}>
               <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 8, marginBottom: 6 }}>
                 <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
                   <button
@@ -330,7 +452,7 @@ export default function EquitiesBrief() {
           ))}
 
           {high.map((it) => (
-            <div key={it.url} className="panel" style={{ padding: 16, borderColor: "var(--rose-border)" }}>
+            <div key={it.url} className="panel" style={{ padding: "16px 18px", borderLeft: "3px solid var(--rose-solid)" }}>
               <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 8, marginBottom: 6 }}>
                 <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
                   <button

@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { ExternalLink, Globe, Plus, Search, TrendingUp, AlertTriangle, Check } from "lucide-react";
 import CardVisual from "../components/CardVisual";
+import { SegmentedMeter } from "../components/Charts";
 import { useApp } from "../context/AppContext";
 import { categoryLabel, formatBps, formatCurrency } from "../utils/format";
 
@@ -321,16 +322,7 @@ export default function Wallet() {
                         {formatCurrency(cap.used, market)} / {formatCurrency(cap.limit, market)} ({cap.utilizationPct}%)
                       </span>
                     </div>
-                    <div style={{ height: 5, borderRadius: 99, background: "rgba(255,255,255,0.08)" }}>
-                      <div
-                        style={{
-                          height: "100%",
-                          width: `${cap.utilizationPct}%`,
-                          borderRadius: 99,
-                          background: cap.status === "EXHAUSTED" ? "var(--rose)" : "var(--amber)",
-                        }}
-                      />
-                    </div>
+                    <SegmentedMeter pct={cap.utilizationPct} color={cap.status === "EXHAUSTED" ? "#F43F5E" : "#FBBF24"} height={6} />
                   </div>
                 ))}
 
