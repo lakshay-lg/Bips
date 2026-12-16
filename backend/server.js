@@ -5,6 +5,7 @@ import path from "path";
 import { fileURLToPath } from "url";
 import { normalizeMarket } from "./engine/categories.js";
 import { parseCsvTransactions } from "./engine/csvParser.js";
+import { parseExcelTransactions } from "./engine/excelParser.js";
 import {
   analyzePortfolio,
   optimizeWallet,
@@ -219,6 +220,22 @@ app.post("/api/ingest", upload.single("file"), async (req, res) => {
         market,
         source: "csv-file",
         model: "deterministic-csv-parser",
+        statementCardHint: defaultCard,
+        transactions: staged,
+        duplicateCount: staged.filter((t) => t.isDuplicate).length,
+      });
+    }
+
+    const isExcel =
+      file.originalname.toLowerCase().endsWith(".xlsx") ||
+      file.mimetype.includes("spreadsheetml");
+
+    if (isExcel) {
+      const staged = await parseExcelTransactions(file.buffer, existing, defaultCard);
+      return res.json({
+        market,
+        source: "excel-workbook",
+        model: "deterministic-excel-parser",
         statementCardHint: defaultCard,
         transactions: staged,
         duplicateCount: staged.filter((t) => t.isDuplicate).length,

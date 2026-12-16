@@ -132,7 +132,7 @@ export default function IngestModal({ open, onClose }) {
               Multimodal Statement &amp; Receipt Ingestion ({market})
             </div>
             <div style={{ fontSize: 12, color: "var(--text-secondary)", marginTop: 2 }}>
-              Upload a PDF statement, receipt photo (PNG/JPG), or CSV export — {modelLabel} extracts &amp; deduplicates before ledger commit.
+              Upload a PDF statement, Excel workbook (.xlsx), CSV export, or receipt photo — {modelLabel} &amp; deterministic parsers extract &amp; deduplicate before commit.
             </div>
           </div>
           <button onClick={onClose} className="btn-ghost" style={{ padding: 6 }}>
@@ -172,7 +172,7 @@ export default function IngestModal({ open, onClose }) {
               >
                 <input
                   type="file"
-                  accept=".pdf,.csv,.txt,.png,.jpg,.jpeg,.webp"
+                  accept=".pdf,.xlsx,.csv,.txt,.png,.jpg,.jpeg,.webp"
                   style={{ display: "none" }}
                   onChange={(e) => handleFile(e.target.files?.[0])}
                 />
@@ -193,10 +193,10 @@ export default function IngestModal({ open, onClose }) {
                   <Upload size={20} />
                 </div>
                 <div style={{ fontSize: 15, fontWeight: 600, marginBottom: 4 }}>
-                  {loading ? "Extracting transactions..." : "Drop or click to upload PDF statement, receipt image, or CSV"}
+                  {loading ? "Extracting transactions..." : "Drop or click to upload PDF, Excel (.xlsx), receipt image, or CSV"}
                 </div>
                 <div style={{ fontSize: 12, color: "var(--text-muted)" }}>
-                  Supports PDF &amp; images via {modelLabel} multimodal + deterministic CSV parsing
+                  Supports PDF &amp; receipt images via {modelLabel} multimodal + deterministic Excel &amp; CSV parsing
                 </div>
               </label>
 

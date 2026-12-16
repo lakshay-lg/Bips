@@ -11,6 +11,8 @@ import {
   recommendPurchase,
 } from "../engine/rulesEngine.js";
 import { parseCsvTransactions } from "../engine/csvParser.js";
+import { parseExcelTransactions } from "../engine/excelParser.js";
+import ExcelJS from "exceljs";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const SEEDS_DIR = path.join(__dirname, "..", "data", "seeds");
@@ -158,6 +160,32 @@ test("csvParser parses quoted currency amounts and flags duplicate transactions"
   assert.equal(parsed[1].date, "2026-12-17");
   assert.equal(parsed[1].amount, 14.5);
   assert.equal(parsed[1].category, "dining");
+  assert.equal(parsed[1].isDuplicate, false);
+  assert.equal(parsed[1].selected, true);
+});
+
+test("parseExcelTransactions skips top banners and CR payments while flagging duplicates", async () => {
+  const existingIn = readSeed("transactions_in.json");
+  const wb = new ExcelJS.Workbook();
+  const ws = wb.addWorksheet("HDFC Statement");
+  ws.addRow(["HDFC BANK CREDIT CARD STATEMENT"]);
+  ws.addRow(["Cardholder", "Lakshay Gupta"]);
+  ws.addRow([]);
+  ws.addRow(["Date", "Narration", "Card", "Amount (INR)", "Type"]);
+  ws.addRow(["2026-12-15", "BigBasket", "HDFC MoneyBack+", "₹3,950.00", "DR"]);
+  ws.addRow(["2026-12-17", "IndiGo Airlines", "HDFC Regalia Gold", "₹9,850.00", "DR"]);
+  ws.addRow(["2026-12-18", "NEFT PAYMENT RECEIVED", "HDFC Regalia Gold", "₹15,000.00", "CR"]);
+
+  const buffer = await wb.xlsx.writeBuffer();
+  const parsed = await parseExcelTransactions(buffer, existingIn, "HDFC MoneyBack+");
+
+  assert.equal(parsed.length, 2);
+  assert.equal(parsed[0].merchant, "BigBasket");
+  assert.equal(parsed[0].isDuplicate, true);
+  assert.equal(parsed[0].selected, false);
+  assert.equal(parsed[1].merchant, "IndiGo Airlines");
+  assert.equal(parsed[1].amount, 9850);
+  assert.equal(parsed[1].category, "travel");
   assert.equal(parsed[1].isDuplicate, false);
   assert.equal(parsed[1].selected, true);
 });
