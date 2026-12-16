@@ -8,12 +8,28 @@ import { headline, researchNumbers } from "./metrics.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const DATA_DIR = path.join(__dirname, "..", "data", "equities");
+const STATE_DIR = path.join(__dirname, "..", "data", "state");
 
 let _symbolsCache = null;
 let _announcementsCache = null;
 let _pricesCache = null;
 const _screenerCache = new Map();
 const _guidanceCache = new Map();
+
+export function invalidateEquitiesCache() {
+  _announcementsCache = null;
+  _pricesCache = null;
+  _screenerCache.clear();
+}
+
+export function saveRuntimeScreenerCompany(symbol, company) {
+  const sym = String(symbol || "").toUpperCase();
+  const safe = sym.replace(/&/g, "_");
+  const dir = path.join(STATE_DIR, "equities_screener");
+  fs.mkdirSync(dir, { recursive: true });
+  fs.writeFileSync(path.join(dir, `${safe}.json`), JSON.stringify(company));
+  _screenerCache.set(sym, company);
+}
 
 function readJson(filePath) {
   return JSON.parse(fs.readFileSync(filePath, "utf8"));
@@ -47,14 +63,18 @@ export function loadSymbols() {
 
 export function loadAnnouncements() {
   if (!_announcementsCache) {
-    _announcementsCache = readJson(path.join(DATA_DIR, "announcements.json"));
+    const statePath = path.join(STATE_DIR, "equities_announcements.json");
+    const filePath = fs.existsSync(statePath) ? statePath : path.join(DATA_DIR, "announcements.json");
+    _announcementsCache = readJson(filePath);
   }
   return _announcementsCache;
 }
 
 export function loadPrices() {
   if (!_pricesCache) {
-    _pricesCache = readJson(path.join(DATA_DIR, "prices.json"));
+    const statePath = path.join(STATE_DIR, "equities_prices.json");
+    const filePath = fs.existsSync(statePath) ? statePath : path.join(DATA_DIR, "prices.json");
+    _pricesCache = readJson(filePath);
   }
   return _pricesCache;
 }
@@ -63,8 +83,10 @@ export function loadScreenerCompany(symbol) {
   const sym = String(symbol || "").toUpperCase();
   if (_screenerCache.has(sym)) return _screenerCache.get(sym);
   const safe = sym.replace(/&/g, "_");
-  const filePath = path.join(DATA_DIR, "screener", `${safe}.json`);
-  if (!fs.existsSync(filePath)) return null;
+  const statePath = path.join(STATE_DIR, "equities_screener", `${safe}.json`);
+  const seedPath = path.join(DATA_DIR, "screener", `${safe}.json`);
+  const filePath = fs.existsSync(statePath) ? statePath : fs.existsSync(seedPath) ? seedPath : null;
+  if (!filePath) return null;
   const data = readJson(filePath);
   _screenerCache.set(sym, data);
   return data;
@@ -107,7 +129,9 @@ export function getSnapshotAsOf() {
 export function getBrief(hours = 720) {
   const anns = loadAnnouncements();
   const prices = loadPrices();
-  const asOf = getSnapshotAsOf();
+  const snapshotAsOf = getSnapshotAsOf();
+  const isFreshLive = Date.now() - Date.parse(snapshotAsOf) <= 7 * 86400_000;
+  const asOf = isFreshLive ? new Date().toISOString() : snapshotAsOf;
   const sinceMs = Date.parse(asOf) - Number(hours) * 3600_000;
 
   const rows = anns
@@ -185,17 +209,8 @@ export function getAllSymbols() {
   };
 }
 
-export function getCachedCompanyResearch(symbol) {
-  const sym = String(symbol || "").toUpperCase();
-  const all = loadSymbols();
-  const match = all.find((x) => x[0] === sym);
-  if (!match) return { error: "UNKNOWN_SYMBOL", symbol: sym };
-
-  const company = loadScreenerCompany(sym);
-  if (!company) {
-    return { cached: false, symbol: sym, name: match[1] };
-  }
-
+export function formatCompanyResearch(company) {
+  const sym = company.symbol;
   const out = researchNumbers(company);
   const docs = company.documents || {};
   out.documents = {
@@ -215,4 +230,18 @@ export function getCachedCompanyResearch(symbol) {
   }
   out.cached = true;
   return out;
+}
+
+export function getCachedCompanyResearch(symbol) {
+  const sym = String(symbol || "").toUpperCase();
+  const all = loadSymbols();
+  const match = all.find((x) => x[0] === sym);
+  if (!match) return { error: "UNKNOWN_SYMBOL", symbol: sym };
+
+  const company = loadScreenerCompany(sym);
+  if (!company) {
+    return { cached: false, symbol: sym, name: match[1] };
+  }
+
+  return formatCompanyResearch(company);
 }

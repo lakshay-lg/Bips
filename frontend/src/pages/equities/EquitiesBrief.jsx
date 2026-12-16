@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { AlertTriangle, ChevronDown, ExternalLink, FileText, TrendingDown, TrendingUp } from "lucide-react";
+import { AlertTriangle, ChevronDown, ExternalLink, FileText, RefreshCw, TrendingDown, TrendingUp } from "lucide-react";
 
 const WINDOWS = [
   { hours: 24, label: "24 hours" },
@@ -103,14 +103,16 @@ export default function EquitiesBrief() {
   const [alerts, setAlerts] = useState(null);
   const [hours, setHours] = useState(168);
   const [loading, setLoading] = useState(true);
+  const [refreshing, setRefreshing] = useState(false);
+  const [refreshNote, setRefreshNote] = useState("");
   const [routineOpen, setRoutineOpen] = useState(false);
   const navigate = useNavigate();
 
   const thresholds = useMemo(() => loadThresholds(), []);
 
-  useEffect(() => {
+  function loadData() {
     setLoading(true);
-    Promise.all([
+    return Promise.all([
       fetch("/api/equities/brief?hours=720").then((r) => r.json()),
       fetch("/api/equities/alerts").then((r) => r.json()),
     ])
@@ -119,7 +121,33 @@ export default function EquitiesBrief() {
         setAlerts(a.results || []);
       })
       .finally(() => setLoading(false));
+  }
+
+  useEffect(() => {
+    loadData();
   }, []);
+
+  async function handleRefreshLive() {
+    setRefreshing(true);
+    setRefreshNote("");
+    try {
+      const res = await fetch("/api/equities/refresh", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ daysBack: 10 }),
+      });
+      const json = await res.json();
+      if (!res.ok) throw new Error(json.error || "Refresh failed");
+      await loadData();
+      setRefreshNote(
+        `Synced · Session ${json.stats?.prices?.latestSession || "live"} · +${json.stats?.filings?.newFilings || 0} new filings`
+      );
+    } catch (e) {
+      setRefreshNote(e.message);
+    } finally {
+      setRefreshing(false);
+    }
+  }
 
   const judged = useMemo(() => {
     return (alerts || [])
@@ -164,7 +192,7 @@ export default function EquitiesBrief() {
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-end", flexWrap: "wrap", gap: 12 }}>
         <div>
           <div className="eyebrow" style={{ color: "var(--sky)", marginBottom: 6 }}>
-            EQUITY SURVEILLANCE BRIEF · AS OF {formatDay(brief.generated_at)}, {formatTime(brief.generated_at)} IST
+            EQUITY SURVEILLANCE BRIEF · SESSION {brief.price_session} · AS OF {formatDay(brief.generated_at)}, {formatTime(brief.generated_at)} IST
           </div>
           <h1 style={{ fontSize: "clamp(22px, 3vw, 29px)", fontWeight: 700, letterSpacing: "-0.02em", lineHeight: 1.15 }}>
             {totalFilings} filing{totalFilings === 1 ? "" : "s"} in the last{" "}
@@ -173,35 +201,52 @@ export default function EquitiesBrief() {
               {attentionCount} {attentionCount === 1 ? "needs" : "need"} attention.
             </span>
           </h1>
+          {refreshNote && (
+            <div className="mono" style={{ fontSize: 11, color: "var(--emerald)", marginTop: 4 }}>
+              {refreshNote}
+            </div>
+          )}
         </div>
 
-        <div
-          style={{
-            display: "inline-flex",
-            padding: 3,
-            borderRadius: 10,
-            background: "var(--surface)",
-            border: "1px solid var(--border)",
-            flexWrap: "wrap",
-          }}
-        >
-          {WINDOWS.map((w) => (
-            <button
-              key={w.hours}
-              onClick={() => setHours(w.hours)}
-              style={{
-                padding: "5px 11px",
-                borderRadius: 7,
-                border: "none",
-                fontSize: 12,
-                fontWeight: 600,
-                background: hours === w.hours ? "var(--sky-dim)" : "transparent",
-                color: hours === w.hours ? "var(--sky)" : "var(--text-secondary)",
-              }}
-            >
-              {w.label}
-            </button>
-          ))}
+        <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
+          <button
+            className="btn-secondary"
+            style={{ padding: "6px 12px", fontSize: 12 }}
+            onClick={handleRefreshLive}
+            disabled={refreshing}
+          >
+            <RefreshCw size={13} style={{ animation: refreshing ? "spin 0.8s linear infinite" : "none" }} />
+            {refreshing ? "Syncing NSE & Filings…" : "Refresh Live"}
+          </button>
+
+          <div
+            style={{
+              display: "inline-flex",
+              padding: 3,
+              borderRadius: 10,
+              background: "var(--surface)",
+              border: "1px solid var(--border)",
+              flexWrap: "wrap",
+            }}
+          >
+            {WINDOWS.map((w) => (
+              <button
+                key={w.hours}
+                onClick={() => setHours(w.hours)}
+                style={{
+                  padding: "5px 11px",
+                  borderRadius: 7,
+                  border: "none",
+                  fontSize: 12,
+                  fontWeight: 600,
+                  background: hours === w.hours ? "var(--sky-dim)" : "transparent",
+                  color: hours === w.hours ? "var(--sky)" : "var(--text-secondary)",
+                }}
+              >
+                {w.label}
+              </button>
+            ))}
+          </div>
         </div>
       </div>
 

@@ -22,13 +22,22 @@ import {
   researchUncachedEquityWithGemini,
 } from "./services/gemini.js";
 import {
+  formatCompanyResearch,
   getAlerts as getEquitiesAlerts,
   getAllSymbols as getEquitiesSymbols,
   getBrief as getEquitiesBrief,
   getCachedCompanyResearch,
   getPriceSeries as getEquitiesPriceSeries,
+  invalidateEquitiesCache,
   loadAnnouncements,
+  loadPrices,
+  saveRuntimeScreenerCompany,
 } from "./equities/equitiesService.js";
+import {
+  fetchScreenerCompany,
+  getRefreshStatus,
+  refreshAllEquities,
+} from "./equities/liveIngest.js";
 import {
   addTransaction,
   addTransactionsBatch,
@@ -404,14 +413,45 @@ app.get("/api/equities/symbols", (req, res) => {
   res.json(getEquitiesSymbols());
 });
 
+app.get("/api/equities/status", (req, res) => {
+  const prices = loadPrices();
+  const anns = loadAnnouncements();
+  res.json({
+    ...getRefreshStatus(),
+    latestSession: prices.latestSession,
+    sessionCount: prices.sessionCount,
+    filingCount: anns.length,
+    latestFilingTs: anns[0]?.ts || null,
+  });
+});
+
+app.post("/api/equities/refresh", async (req, res) => {
+  try {
+    const daysBack = Math.min(45, Math.max(3, Number(req.body?.daysBack || 10)));
+    const stats = await refreshAllEquities({
+      daysBack,
+      onComplete: invalidateEquitiesCache,
+    });
+    res.json({ ok: true, stats, status: getRefreshStatus() });
+  } catch (err) {
+    res.status(500).json({ error: err.message || "Refresh failed" });
+  }
+});
+
 app.get("/api/equities/research/:symbol", async (req, res) => {
   const data = getCachedCompanyResearch(req.params.symbol);
   if (data.error === "UNKNOWN_SYMBOL") {
     return res.status(404).json({ error: `${req.params.symbol.toUpperCase()} is not an NSE symbol` });
   }
   if (!data.cached) {
-    const live = await researchUncachedEquityWithGemini({ symbol: data.symbol, name: data.name });
-    return res.json(live);
+    try {
+      const fetched = await fetchScreenerCompany(data.symbol);
+      saveRuntimeScreenerCompany(data.symbol, fetched);
+      return res.json(formatCompanyResearch(fetched));
+    } catch {
+      const live = await researchUncachedEquityWithGemini({ symbol: data.symbol, name: data.name });
+      return res.json(live);
+    }
   }
   res.json(data);
 });
@@ -441,4 +481,18 @@ app.listen(PORT, () => {
   console.log(
     `Bips backend listening on http://localhost:${PORT} [${process.env.NODE_ENV || "development"}] · AI: ${ai.mode} (${ai.model})`
   );
+
+  if (process.env.BIPS_DISABLE_AUTO_REFRESH !== "1") {
+    const runBgRefresh = () => {
+      refreshAllEquities({ daysBack: 10, onComplete: invalidateEquitiesCache })
+        .then((s) =>
+          console.log(
+            `[equities] Live refresh ok · session=${s.prices.latestSession} (+${s.prices.newSessions}), newFilings=${s.filings.newFilings}`
+          )
+        )
+        .catch((err) => console.warn("[equities] Background refresh skipped:", err.message));
+    };
+    setTimeout(runBgRefresh, 4000).unref();
+    setInterval(runBgRefresh, 3 * 3600_000).unref();
+  }
 });

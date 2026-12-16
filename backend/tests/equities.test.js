@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { evaluateSymbol } from "../equities/alerts.js";
+import { classifyFiling } from "../equities/classifier.js";
 import {
   getAlerts,
   getAllSymbols,
@@ -8,6 +9,7 @@ import {
   getCachedCompanyResearch,
   getPriceSeries,
 } from "../equities/equitiesService.js";
+import { parseBhavcopy } from "../equities/liveIngest.js";
 
 test("KAYNES Promise Ledger scores FY26 revenue cut and miss accurately", () => {
   const kaynes = getCachedCompanyResearch("KAYNES");
@@ -73,7 +75,9 @@ test("evaluateSymbol triggers on volume spike or large price move", () => {
 test("Equities brief, alerts, symbol master (2000+ NSE stocks), and price series load cleanly", () => {
   const brief = getBrief(720);
   assert.ok(brief.counts.total > 0);
-  assert.ok(brief.coverage.items === 100);
+  assert.ok(brief.coverage.items >= 100);
+  assert.ok(brief.price_session >= "2026-12-15", `Expected Dec 2026 session, got ${brief.price_session}`);
+  assert.ok(brief.coverage.newest >= "2026-12-01", `Expected Dec 2026 filings, got ${brief.coverage.newest}`);
 
   const alerts = getAlerts();
   assert.equal(alerts.results.length, 20);
@@ -88,4 +92,24 @@ test("Equities brief, alerts, symbol master (2000+ NSE stocks), and price series
 
   const series = getPriceSeries("INFY", 30);
   assert.equal(series.series.length, 30);
+});
+
+test("classifyFiling and parseBhavcopy handle live NSE & screener rules accurately", () => {
+  const c1 = classifyFiling("Unaudited financial results for Q3 FY27", "");
+  assert.equal(c1.category, "results");
+  assert.equal(c1.tier, "high");
+
+  const c2 = classifyFiling("Credit Rating Reaffirmed by CRISIL", "");
+  assert.equal(c2.category, "credit_rating");
+  assert.equal(c2.tier, "routine");
+
+  const csv = [
+    "SYMBOL, SERIES, DATE1, PREV_CLOSE, OPEN_PRICE, HIGH_PRICE, LOW_PRICE, LAST_PRICE, CLOSE_PRICE, AVG_PRICE, TTL_TRD_QNTY, TURNOVER_LACS, NO_OF_TRADES, DELIV_QTY, DELIV_PER",
+    "INFY, EQ, 16-Dec-2026, 1500, 1510, 1525, 1495, 1520, 1521.5, 1512, 4200000, 63504, 82000, 2400000, 57.14",
+    "INFY, BE, 16-Dec-2026, 1500, 1500, 1500, 1500, 1500, 1500, 1500, 100, 1, 1, 100, 100",
+  ].join("\n");
+  const parsed = parseBhavcopy(csv);
+  assert.equal(parsed.sessionDate, "2026-12-16");
+  assert.equal(parsed.rows.length, 1);
+  assert.equal(parsed.rows[0].close, 1521.5);
 });
