@@ -1,94 +1,109 @@
 # Bips
 
-**Auditable AI Financial Intelligence Suite (Consumer Credit + Public Equities) — powered by deterministic rules engines and Google Gemini (`@google/genai`).**
+[**Open the live demo**](https://bips.lakshay.app/) · [Credit dashboard](https://bips.lakshay.app/credit) · [Equity research](https://bips.lakshay.app/equities) · [Run locally](#run-locally)
 
-Bips offers two focused workspaces accessible from the landing launcher (`/`) and an always-visible top-bar toggle (`Credit` | `Equities`), responsive across desktop and mobile:
+Bips answers two questions. Which card would have earned more on a purchase? Did a company deliver what it promised on an earnings call? Each result comes with the rule, calculation or source behind it.
 
-1. **Bips Credit (`/credit`)** — Treats a consumer's credit card portfolio like a yield-bearing asset book across **US (`$`)** and **India (`₹`)** markets with deterministic cap splitting, merchant-partner overrides, exclusions, multimodal PDF/Excel/CSV/receipt ingestion, and a tool-calling Gemini agent.
-2. **Bips Equities (`/equities`, FINN port)** — NSE Equity Surveillance across 20 core holdings and 2,635 symbols with filing materiality triage, unusual volume/price thresholds, word-for-word **Earnings Promise Ledger** verification (`INFY`, `KAYNES`) with constant-currency/bank accounting guardrails, and grounded Gemini IC briefs.
+[![Bips home page with the credit rewards overview and NSE equity watchlist](docs/images/bips-overview.jpg)](https://bips.lakshay.app/)
 
----
+## Try the demo
 
-## Core Architecture
+### Credit · Trace a missed reward
 
-| Layer | Implementation | Why It Matters |
-|---|---|---|
-| **Deterministic Rules Engine** | `backend/engine/rulesEngine.js` | Evaluates merchant overrides, category exclusions (e.g., Rent), and **monthly cycle cap splitting** (e.g., `$500/mo` Citi Custom Cash or `₹15,000/mo` HDFC Swiggy), emitting an exact `CalculationTrace` formula and basis-point (`bps`) yield for every transaction. |
-| **Multimodal Statement Ingestion** | `backend/services/gemini.js` + `csvParser.js` + `excelParser.js` | Extracts transactions from uploaded **PDF statements, Excel workbooks (`.xlsx`), receipt images (PNG/JPG), and CSVs** using Gemini structured JSON (`responseSchema`) with automatic duplicate detection and human review before ledger commit. |
-| **Tool-Calling AI Agent** | `backend/services/agent.js` | Multi-step Gemini function-calling agent (`get_portfolio_summary`, `query_transactions`, `simulate_purchase`, `inspect_card_rules_and_caps`, `optimize_wallet_what_if`, `lookup_live_card_terms`) with a collapsible **Agent Trace** showing exact tool calls, arguments, latencies, and Google Search citations. |
-| **Live Google Search Card Discovery** | `discoverCardRuleWithGemini` | Searches live web sources via Gemini Google Search grounding (`{ googleSearch: {} }`) for any real credit card and structures its reward rates, caps, and exclusions into an importable wallet rulebook. |
-| **What-If Wallet Optimizer** | `optimizeWallet` | Replays full historical spend across candidate unowned cards to compute incremental gross yield, annual fee drag, **net annual gain**, and fee-drag downgrade signals. |
-| **Dual-Market Institutional UI** | React 18, Vite, Recharts, Lucide | Obsidian terminal palette, tabular `JetBrains Mono` figures, interactive Recharts attribution, clickable Calculation Audit Lineage drawer, and instant `US $` / `IN ₹` portfolio switcher. |
+Open [Credit](https://bips.lakshay.app/credit), switch to **IN ₹** and select a row under **Top Missed Opportunities**. The drawer shows the matched rule and arithmetic for each card. In the sample data, a ₹24,500 purchase earns ₹245 at 1% and ₹1,225 at 5%. The difference is ₹980.
 
----
+The [rules engine](backend/engine/rulesEngine.js) processes transactions in date order and tracks monthly caps separately for actual and simulated spending. When a purchase crosses a cap, it applies the bonus rate to the eligible portion and the fallback rate to the remainder.
 
-## Connecting Your $300 Google Cloud Credits
+**What “optimal” means here.** The simulation picks the highest reward available for each transaction at that point in time. This greedy strategy can use up a cap that would be worth more on a later purchase. The portfolio total reflects those choices. A different allocation across the billing cycle could earn more.
 
-To bill Gemini API usage against your **$300 Google Cloud Free Trial / AI credits**:
+### Equities · Check a management forecast
 
-1. Open [Google AI Studio](https://aistudio.google.com/) and sign in with the Google account that holds your $300 GCP credits.
-2. Go to **API Keys → Create API key**, and link it to the **Google Cloud Project** that has your $300 billing credits attached (or click **Set up Billing** inside AI Studio and select that billing account).
-3. Copy `.env.example` to `backend/.env` and set your key:
+Open the [Infosys earnings ledger](https://bips.lakshay.app/equities/research/INFY) and compare the two FY26 entries. The operating margin falls within the guided range. The revenue forecast uses constant currency, while the reported figure includes exchange-rate changes. The [ledger](backend/equities/ledger.js) marks that comparison **not comparable** and explains why.
 
-```env
-GEMINI_API_KEY=AIza...
-# GEMINI_MODEL=   # optional override
-NODE_ENV=development
-PORT=3001
+[![Infosys ledger showing an operating margin within guidance and a revenue comparison excluded because the currency bases differ](docs/images/earnings-ledger.jpg)](https://bips.lakshay.app/equities/research/INFY)
+
+## How it works
+
+The React frontend talks to a Node.js and Express API. Gemini helps extract data from unstructured documents and calls tools for analysis. The calculations run in JavaScript and can be inspected independently.
+
+| Component | Responsibility |
+| --- | --- |
+| [Statement import](backend/server.js) | Parse [CSV](backend/engine/csvParser.js) and [Excel](backend/engine/excelParser.js) locally on the server. Use [Gemini](backend/services/gemini.js) for PDFs and receipt images. Flag duplicates and stage rows for review before saving. |
+| [Card rules](backend/engine/rulesEngine.js) | Apply merchant overrides, exclusions and monthly caps for US and Indian cards. Replay past spending to compare candidate cards after annual fees. |
+| [Assistant](backend/services/agent.js) | Call tools for transaction searches, purchase simulations, reward caps and wallet comparisons. Return the tool trace alongside the answer. |
+| [Market data](backend/equities/liveIngest.js) | Parse exchange price files and company filings. [Alerts](backend/equities/alerts.js) flag unusual price and volume moves. |
+| [Earnings ledger](backend/equities/ledger.js) | Track guidance revisions, align reporting periods and check whether a comparison is valid before scoring it. |
+
+## Run locally
+
+Use **Node.js 22 or later** and npm. Start with the sample data. Credit calculations, CSV imports and the fallback assistant work without a Gemini key.
+
+From the repository root, install dependencies, run the tests and start the API.
+
+```sh
+npm ci --prefix backend
+npm ci --prefix frontend
+npm test --prefix backend
+npm run dev --prefix backend
 ```
 
-> **Note:** Bips also includes a full deterministic fallback mode so the portfolio audit, spend router, CSV ingestion, What-If simulator, and local tool-calling agent work out of the box even before `GEMINI_API_KEY` is set.
+In a second terminal, run the frontend from the repository root.
 
----
-
-## Local Development
-
-```bash
-# 1. Install dependencies
-cd backend && npm install
-cd ../frontend && npm install
-
-# 2. Configure environment
-cp .env.example backend/.env
-# Add your GEMINI_API_KEY in backend/.env
-
-# 3. Run unit & rules-engine verification tests
-cd backend && npm test
-
-# 4. Start backend (http://localhost:3001)
-cd backend && npm run dev
-
-# 5. Start frontend (http://localhost:5173, proxies /api -> :3001)
-cd frontend && npm run dev
+```sh
+npm run dev --prefix frontend
 ```
 
----
+Open [localhost:5173](http://localhost:5173). Vite proxies `/api` requests to [localhost:3001](http://localhost:3001/api/health).
 
-## Production Build & Verification
+<details>
+<summary>Enable Gemini for document extraction, research and tool calls</summary>
 
-```bash
-cd frontend && npm run build
-cd ../backend && NODE_ENV=production node server.js
+Copy [the environment template](.env.example) to `backend/.env` if you haven't configured it yet. Set `GEMINI_API_KEY` using [Google AI Studio](https://aistudio.google.com/), optionally set `GEMINI_MODEL`, then restart the backend. Keep the key on the server. If you use Google Cloud credits, check which billing project the key belongs to.
+
+Use sample documents in the public demo. Files submitted for Gemini extraction are sent to the model provider.
+
+</details>
+
+<details>
+<summary>Run the production build locally</summary>
+
+```sh
+npm run build --prefix frontend
+cd backend
+NODE_ENV=production node server.js
 ```
 
-Open `http://localhost:3001`.
+Open [localhost:3001](http://localhost:3001). The [Dockerfile](Dockerfile) also packages the compiled frontend and backend in a single image.
 
----
+</details>
 
-## API Reference
+## Tests
 
-All endpoints accept `?market=US` or `?market=IN` (default `US`).
+- [Credit tests](backend/tests/rulesEngine.test.js) cover merchant overrides, split rewards, monthly resets, exclusions, fees and duplicate imports.
+- [Equity tests](backend/tests/equities.test.js) cover guidance revisions, currency mismatches, bank-specific metrics, filing classification and alert thresholds.
+
+<details>
+<summary>API reference</summary>
+
+Credit endpoints accept `?market=US` or `?market=IN`. The default is `US`.
 
 | Method | Path | Description |
 |---|---|---|
 | `GET` | `/api/health` | Service & Gemini AI configuration status |
 | `POST` | `/api/analyze` | Full deterministic portfolio audit, monthly trends, cap utilization, and alerts |
 | `POST` | `/api/recommend` | Real-time cap-aware purchase router (`{ merchant, amount, category?, month? }`) |
-| `POST` | `/api/ingest` | Parse PDF/image via Gemini multimodal or CSV/sample statement into staged review rows |
-| `GET / POST / DELETE` | `/api/transactions` | Audited transaction ledger CRUD + `/batch` commit |
-| `GET / POST / PATCH / DELETE` | `/api/cards` | Card portfolio & catalog CRUD |
+| `POST` | `/api/ingest` | Stage sample, CSV, Excel, PDF or image transactions for review |
+| `GET / POST / DELETE` | `/api/transactions` | Read or create transactions. Use `/batch` to commit staged rows and `/:id` to delete a transaction. |
+| `GET / POST / PATCH / DELETE` | `/api/cards` | List or add cards. Use `/:id` for updates and deletes. |
 | `POST` | `/api/cards/discover` | Google Search grounded card rule extraction (`{ query }`) |
 | `POST` | `/api/wallet/optimize` | Net-of-fees What-If simulator across candidate cards |
 | `POST` | `/api/chat` | Multi-step tool-calling AI agent (`{ message, history }`) returning `{ reply, toolTrace }` |
 | `GET / PATCH` | `/api/settings` | Persist monthly target & preferences |
 | `POST` | `/api/reset` | Restore seeded demo state for active market |
+| `GET` | `/api/equities/brief`, `/api/equities/alerts` | Portfolio summary and alerts |
+| `GET` | `/api/equities/symbols`, `/api/equities/prices/:symbol` | Symbol lookup and price history |
+| `GET` | `/api/equities/research/:symbol` | Company research and guidance |
+| `GET` | `/api/equities/status` | Data refresh status |
+| `POST` | `/api/equities/refresh`, `/api/equities/memo` | Refresh data or generate a research memo |
+
+</details>
